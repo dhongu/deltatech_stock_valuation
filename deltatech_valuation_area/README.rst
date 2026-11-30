@@ -19,21 +19,19 @@ Stock Valuation Area
 .. |badge_fisa| image:: https://img.shields.io/badge/-Fi%C8%99%C4%83%20consultant-2ea44f.png
     :target: https://github.com/dhongu/deltatech_stock_valuation/blob/19.0/deltatech_valuation_area/readme/FISA_CONSULTANT.md
     :alt: Fișă consultant
-.. |badge_tests| image:: https://img.shields.io/badge/-25%20automated%20tests%20%C2%B7%2088%25%20code%20coverage-2ea44f.png
+.. |badge_tests| image:: https://img.shields.io/badge/-25%20automated%20tests%20%C2%B7%2091%25%20code%20coverage-2ea44f.png
     :target: https://app.codecov.io/gh/dhongu/deltatech_stock_valuation/tree/19.0/deltatech_valuation_area
-    :alt: 25 automated tests · 88% code coverage
+    :alt: 25 automated tests · 91% code coverage
 
 |badge1| |badge2| |badge_fisa| |badge_tests|
 
-Deltatech Valuation Area
-------------------------
+**Deltatech Valuation Area**
 
 Modul pentru definirea și gestionarea **ariilor de evaluare** a
 stocului, inspirat din conceptul SAP de **Valuation Area** (nivel de
 evaluare per depozit sau locație).
 
-Funcționalități principale
-~~~~~~~~~~~~~~~~~~~~~~~~~~
+**Funcționalități principale**
 
 - **Activare per companie** — funcționalitatea poate fi activată sau
   dezactivată individual pentru fiecare companie
@@ -48,8 +46,7 @@ Funcționalități principale
 - **Editare manuală** permisă pe linia contabilă (pentru corecții
   excepționale)
 
-Modele extinse
-~~~~~~~~~~~~~~
+**Modele extinse**
 
 - ``valuation.area`` — modelul principal: cod, nume, companie, jurnal
   stoc
@@ -62,8 +59,7 @@ Modele extinse
   automat din mișcările de stoc) și metodă de validare
   ``_is_valuation_area_required``
 
-Logica de determinare a ariei (prioritate)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+**Logica de determinare a ariei (prioritate)**
 
 La generarea liniilor contabile dintr-o mișcare de stoc, aria se
 determină în ordinea:
@@ -85,8 +81,7 @@ depozitului chiar dacă locația de stoc nu are arie proprie.
    sublocație), indiferent dacă se generează sau nu notă contabilă.
    Trecerea dintre arii se face printr-o locație de tranzit.
 
-Propagarea ariei pe liniile contabile
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+**Propagarea ariei pe liniile contabile**
 
 ::
 
@@ -107,8 +102,7 @@ Pe notele contabile manuale (corecții, solduri inițiale), lista
 **UM** și **Arie de evaluare**; lista generală a elementelor de jurnal
 are coloanele opționale **Cantitate** și **Arie de evaluare**.
 
-Configurare
-~~~~~~~~~~~
+**Configurare**
 
 Ariile de evaluare se configurează din meniul **Inventar > Configurare >
 Arii de evaluare**, vizibil doar managerului contabil (singurul cu drept
@@ -120,8 +114,7 @@ de scriere pe arii). Pentru fiecare arie se specifică:
 - **Jurnal stoc** — un jurnal de tip *Diverse* al companiei, pentru
   tranzacțiile de stoc din această arie
 
-Metodă de evaluare suportată
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+**Metodă de evaluare suportată**
 
    ⚠️ **Important:** Acest modul este proiectat pentru metoda de
    evaluare **AVCO (cost mediu ponderat)**. Nu este compatibil cu
@@ -132,8 +125,7 @@ per produs și arie, calculând un cost mediu ponderat. Metoda FIFO
 necesită urmărirea straturilor individuale de cost, informație care se
 pierde prin această agregare.
 
-Dependențe
-~~~~~~~~~~
+**Dependențe**
 
 - ``stock_account`` — evaluare stoc standard Odoo
 
@@ -154,21 +146,21 @@ Changelog
   no default area (VA-006).
 
 19.0.1.0.6 (2026-10-10)
------------------------
+~~~~~~~~~~~~~~~~~~~~~~~
 
 - The module license changes from LGPL-3 to OPL-1 (same as the rest of
   the suite), so that OPL-1 modules can depend on it on Odoo Apps. No
   code change.
 
 19.0.1.0.5 (2026-10-06)
------------------------
+~~~~~~~~~~~~~~~~~~~~~~~
 
 - In the valuation area dropdown the code is shown in a second, dimmed
   column; the areas can also be searched by code. The plain name,
   ``[CODE] Name``, is unchanged.
 
 19.0.1.0.4 (2026-10-01)
------------------------
+~~~~~~~~~~~~~~~~~~~~~~~
 
 - Fix: the area of a stock move is taken from the warehouse of its
   internal location when the location has no area of its own; inventory
@@ -188,7 +180,7 @@ Changelog
 - Docs: description and consultant sheet updated.
 
 19.0.1.0.3 (2026-10-01)
------------------------
+~~~~~~~~~~~~~~~~~~~~~~~
 
 - Fix: reversing a stock journal entry on a company without storno
   doubled the quantity instead of cancelling it. The core moves the
@@ -207,7 +199,7 @@ Changelog
   convention on reversals; D300 from tax tags for the month-end entries.
 
 19.0.1.0.2 (2026-10-01)
------------------------
+~~~~~~~~~~~~~~~~~~~~~~~
 
 - Docs: consultant sheet updated to the current code (11-section
   structure), screenshots regenerated in Romanian on the Romanian chart
@@ -215,7 +207,7 @@ Changelog
   checks them before taking the screenshots.
 
 19.0.1.0.1 (2026-09-30)
------------------------
+~~~~~~~~~~~~~~~~~~~~~~~
 
 - Own module icon in the flat style of the other modules.
 
