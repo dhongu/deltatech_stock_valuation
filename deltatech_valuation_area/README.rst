@@ -16,8 +16,14 @@ Stock Valuation Area
 .. |badge2| image:: https://img.shields.io/badge/github-dhongu%2Fdeltatech_stock_valuation-lightgray.png?logo=github
     :target: https://github.com/dhongu/deltatech_stock_valuation/tree/20.0/deltatech_valuation_area
     :alt: dhongu/deltatech_stock_valuation
+.. |badge_fisa| image:: https://img.shields.io/badge/-Fi%C8%99%C4%83%20consultant-2ea44f.png
+    :target: https://github.com/dhongu/deltatech_stock_valuation/blob/20.0/deltatech_valuation_area/readme/FISA_CONSULTANT.md
+    :alt: Fișă consultant
+.. |badge_tests| image:: https://img.shields.io/badge/-28%20automated%20tests%20%C2%B7%2089%25%20code%20coverage-2ea44f.png
+    :target: https://app.codecov.io/gh/dhongu/deltatech_stock_valuation/tree/20.0/deltatech_valuation_area
+    :alt: 28 automated tests · 89% code coverage
 
-|badge1| |badge2|
+|badge1| |badge2| |badge_fisa| |badge_tests|
 
 Modul pentru definirea și gestionarea **ariilor de evaluare** a
 stocului, inspirat din conceptul SAP de **Valuation Area** (nivel de
@@ -136,6 +142,22 @@ Dependențe
 
 Changelog
 =========
+
+20.0.1.0.9 (2026-11-21)
+-----------------------
+
+- Fix: the stock valuation entry lines get a negative quantity on the
+  credit side again. Since Odoo 20 builds these lines with ``balance``
+  only (no ``debit``/``credit``), the credit line had a positive
+  quantity.
+
+20.0.1.0.8 (2026-11-04)
+-----------------------
+
+- Fix: the valuation area is computed on invoice lines only for storable
+  products. Lines with services or consumables no longer get an area and
+  no longer raise "Valuation area is not defined" when the company has
+  no default area (VA-006).
 
 20.0.1.0.7 (2026-10-15)
 -----------------------

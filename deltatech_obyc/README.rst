@@ -19,9 +19,9 @@ OBYC - Account Determination
 .. |badge_fisa| image:: https://img.shields.io/badge/-Fi%C8%99%C4%83%20consultant-2ea44f.png
     :target: https://github.com/dhongu/deltatech_stock_valuation/blob/20.0/deltatech_obyc/readme/FISA_CONSULTANT.md
     :alt: Fișă consultant
-.. |badge_tests| image:: https://img.shields.io/badge/-61%20automated%20tests%20%C2%B7%2089%25%20code%20coverage-2ea44f.png
+.. |badge_tests| image:: https://img.shields.io/badge/-70%20automated%20tests%20%C2%B7%2090%25%20code%20coverage-2ea44f.png
     :target: https://app.codecov.io/gh/dhongu/deltatech_stock_valuation/tree/20.0/deltatech_obyc
-    :alt: 61 automated tests · 89% code coverage
+    :alt: 70 automated tests · 90% code coverage
 
 |badge1| |badge2| |badge_fisa| |badge_tests|
 
@@ -638,6 +638,56 @@ Se reia la primul client care cere livrare directă prin stoc fără ruta
 
 Changelog
 =========
+
+20.0.1.0.18 (2026-11-24)
+------------------------
+
+- Tests: the scenarios that edit the quantity of a done receipt
+  (``test_02_edit_done_quantity_*``, ``test_05_edit_done_quantity_*``)
+  are skipped when ``l10n_ro_stock_constraints`` is installed (e.g. with
+  the CMP/FIFO packs), which forbids that edit on purpose. They failed
+  on databases that mix ``deltatech_obyc`` with the Romanian modules,
+  such as Odoo.sh builds. No code change.
+
+20.0.1.0.17 (2026-11-21)
+------------------------
+
+- Forward-port of 19.0.1.0.22/19.0.1.0.23: the stock moves of a transfer
+  validated with the context key ``skip_stock_valuation_entry`` (set by
+  a document that posts its own journal entry, for example the stock
+  reclassification of ``deltatech_stock_reclass``) do not post the OBYC
+  entry. Without it a reclassification of an OBYC product was posted
+  twice (the document entry and the OBYC entry of the moves), and was
+  refused when the rule of the move key was missing.
+
+20.0.1.0.16 (2026-11-04)
+------------------------
+
+- Fix: on a company with valuation areas enabled and no default area, an
+  invoice for a service or consumable from a category with a valuation
+  class failed with "Valuation area is not defined". Only storable
+  products require a valuation area now. For a non-storable product
+  without an area, the OBYC rule without an area is used when one
+  exists; otherwise the line gets the standard income or expense account
+  of the product or its category. Storable products are not affected.
+
+20.0.1.0.15 (2026-10-16)
+------------------------
+
+- Fix: an invoice or journal entry line without a product failed with
+  "Expected singleton: product.template()" when its account was computed
+  (for example while loading the demo data of the chart of accounts). A
+  line without a product now has no valuation class and keeps the
+  standard account.
+
+20.0.1.0.14 (2026-10-14)
+------------------------
+
+- Fix: with ``deltatech_stock_valuation``, the delivery of an OBYC
+  product from a category with *Use valuation area price* failed with
+  "Transaction key is not defined". The area valuation is now looked up
+  on the valuation account of the OBYC rule of the move, and the
+  delivery is valued at that price.
 
 20.0.1.0.13 (2026-10-11)
 ------------------------

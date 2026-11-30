@@ -19,8 +19,11 @@ Stock Reclassification
 .. |badge_fisa| image:: https://img.shields.io/badge/-Fi%C8%99%C4%83%20consultant-2ea44f.png
     :target: https://github.com/dhongu/deltatech_stock_valuation/blob/20.0/deltatech_stock_reclass/readme/FISA_CONSULTANT.md
     :alt: Fișă consultant
+.. |badge_tests| image:: https://img.shields.io/badge/-29%20automated%20tests-2ea44f.png
+    :target: https://github.com/dhongu/deltatech_stock_valuation/tree/20.0/deltatech_stock_reclass/tests
+    :alt: 29 automated tests
 
-|badge1| |badge2| |badge_fisa|
+|badge1| |badge2| |badge_fisa| |badge_tests|
 
 Moves stock from one account to another with a document of its own: a
 rule says which pairs of accounts are allowed, the document records the
