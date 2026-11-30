@@ -1,23 +1,35 @@
 {
   "addons": {
     "deltatech_obyc": {
-      "coverage": 89.8,
-      "lines": 422,
-      "tests": 61
+      "coverage": 90.0,
+      "lines": 429,
+      "tests": 70
+    },
+    "deltatech_obyc_landed_cost": {
+      "tests": 13
+    },
+    "deltatech_stock_reclass": {
+      "tests": 29
     },
     "deltatech_stock_valuation": {
-      "coverage": 85.3,
-      "lines": 666,
+      "coverage": 85.4,
+      "lines": 669,
       "tests": 58
     },
+    "deltatech_stock_valuation_guard": {
+      "tests": 15
+    },
+    "deltatech_stock_valuation_guard_pos": {
+      "tests": 5
+    },
     "deltatech_valuation_area": {
-      "coverage": 89.9,
-      "lines": 148,
-      "tests": 23
+      "coverage": 89.0,
+      "lines": 155,
+      "tests": 28
     }
   },
   "branch": "20.0",
-  "commit": "9aa1fc2a3035036c9af0a6e71e4f6062149b4467",
-  "generated": "2026-10-12",
+  "commit": "c7badb628b5252bb49a3dd6c47a3654d39a86e09",
+  "generated": "2026-11-30",
   "source": "codecov:dhongu/deltatech_stock_valuation"
 }
