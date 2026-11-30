@@ -478,6 +478,26 @@ Scriptul de backfill e util și de sine stătător la migrări.
 Changelog
 =========
 
+19.0.0.0.14 (2026-10-16)
+------------------------
+
+- Valuation and valuation history rows are filtered by the user's
+  allowed companies.
+
+19.0.0.0.13 (2026-10-14)
+------------------------
+
+- Fix: the account on which the area price is looked up comes from the
+  new extension point ``_get_valuation_area_price_account()``, which
+  ``deltatech_obyc`` overrides. The delivery of OBYC products from a
+  category with *Use valuation area price* no longer fails.
+
+19.0.0.0.12 (2026-10-02)
+------------------------
+
+- The Usage screenshots on the Apps page are narrower (1245 px at most),
+  so they no longer fill the whole page.
+
 19.0.0.0.11 (2026-10-01)
 ------------------------
 
@@ -523,7 +543,7 @@ Changelog
   adjustment changes the value and the average price; reversal with and
   without storno; month-end and stock count reconciliation; legal basis
   (OMFP 1802/2014, Fiscal Code); firm warning for multi-company
-  databases. ``readme/bugs.md``: SV-005 updated, SV-008 added.
+  databases.
 - Docs: the screenshot test puts a supplier on the receipt entry;
   screenshots regenerated.
 
@@ -534,7 +554,6 @@ Changelog
   structure), screenshots regenerated in Romanian on the Romanian chart
   of accounts; the screenshot test now posts real stock entries and
   checks them before taking the screenshots.
-- Docs: known bugs listed in ``readme/bugs.md`` (SV-001..007).
 
 19.0.0.0.8 (2026-09-30)
 -----------------------
