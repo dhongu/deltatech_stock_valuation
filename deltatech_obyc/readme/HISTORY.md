@@ -1,21 +1,21 @@
-## 19.0.1.0.24
+## 19.0.1.0.24 (2026-11-20)
 
 - Fix (OBYC-014): a vendor bill with a price or exchange rate different from the receipt now corrects the stock. Before, the bill debited 408100 at the invoice price while the receipt had credited it at the order price, so 408100 stayed open, 371/30x was not corrected and the stock card no longer matched the ledger. On posting, correction lines (hidden type, removed on reset to draft) are added to the bill: the price difference goes Dr 371/30x / Cr 408100 (reversed when the bill is lower), taken from the `stock_receipt_price_difference` rule (the `stock_receipt` rule when it is missing); for the quantity already delivered it moves on to the delivery expense (Dr expense of `stock_delivery` / Cr 371/30x). An exchange rate difference does not change the stock (non-monetary item, kept at the receipt rate): it goes to the exchange difference accounts of the company (665/765). The value of the receipt moves follows the ledger, so the average cost follows the invoice price. Credit notes and bills posted before the receipt are not affected. Entries already posted are not changed.
 - Consultant sheet: new step 6c (bill with price or exchange rate difference), updated monograph notes, configuration (exchange difference accounts, optional `stock_receipt_price_difference` rule), checks and error message.
 
-## 19.0.1.0.23
+## 19.0.1.0.23 (2026-11-12)
 
 - The context key that stops the OBYC entry of the moves of a transfer is renamed from `stock_reclassification_skip_entry` to `skip_stock_valuation_entry`: it is a general key, any document that posts its own journal entry for the moves it creates can use it, it is not tied to the stock reclassification. The old key is no longer read: update `deltatech_stock_reclass` together with this module.
 
-## 19.0.1.0.22
+## 19.0.1.0.22 (2026-11-11)
 
 - The stock moves of a transfer validated with the context key `stock_reclassification_skip_entry` (set by the stock reclassification document, `deltatech_stock_reclass`) do not post the OBYC entry: the document posts its own. Without it a reclassification toward a location outside the stock (for example fixed assets) was posted twice when the rule of the move key had accounts, and was refused when the rule was missing.
 
-## 19.0.1.0.21
+## 19.0.1.0.21 (2026-11-11)
 
 - Fix: a transfer between two valuation areas through the transit location is valued. In Odoo 19 a stock-to-transit move is neither an entry nor an exit, so `stock.move.value` stayed empty and the OBYC entries of `internal_transfer_out` / `internal_transfer_in` were posted with value and quantity 0. The outgoing move is valued at the cost of the moved units according to the valuation method of the product: FIFO at the next cost layers (per lot for lot valuation), average cost with lot valuation at the cost of each lot, average cost with area price (`deltatech_stock_valuation`) at the price of the source area, otherwise at the current cost. The incoming move takes the value of the outgoing one: from the chained moves, or, when the two transfers were entered separately, from the average cost of the goods left in the transit location, so the transit account is cleared. Entries already posted at 0 are not changed.
 
-## 19.0.1.0.20
+## 19.0.1.0.20 (2026-11-11)
 
 - Fix: the lines of an OBYC stock entry get the valuation area of the stock move (for example the area of the warehouse). Until now the area stored on the lines was the default area of the company, because the lines were created before the stock move was linked to the entry. The account rule and the journal were already chosen from the area of the move; only the area stored on the lines was wrong, so any report or balance per area was off. Entries already posted are not changed.
 
