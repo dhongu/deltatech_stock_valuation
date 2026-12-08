@@ -631,8 +631,8 @@ Se reia la primul client care cere livrare directă prin stoc fără ruta
 Changelog
 =========
 
-19.0.1.0.24
------------
+19.0.1.0.24 (2026-11-20)
+------------------------
 
 - Fix (OBYC-014): a vendor bill with a price or exchange rate different
   from the receipt now corrects the stock. Before, the bill debited
@@ -655,8 +655,8 @@ Changelog
   difference accounts, optional ``stock_receipt_price_difference``
   rule), checks and error message.
 
-19.0.1.0.23
------------
+19.0.1.0.23 (2026-11-12)
+------------------------
 
 - The context key that stops the OBYC entry of the moves of a transfer
   is renamed from ``stock_reclassification_skip_entry`` to
@@ -665,8 +665,8 @@ Changelog
   not tied to the stock reclassification. The old key is no longer read:
   update ``deltatech_stock_reclass`` together with this module.
 
-19.0.1.0.22
------------
+19.0.1.0.22 (2026-11-11)
+------------------------
 
 - The stock moves of a transfer validated with the context key
   ``stock_reclassification_skip_entry`` (set by the stock
@@ -676,8 +676,8 @@ Changelog
   fixed assets) was posted twice when the rule of the move key had
   accounts, and was refused when the rule was missing.
 
-19.0.1.0.21
------------
+19.0.1.0.21 (2026-11-11)
+------------------------
 
 - Fix: a transfer between two valuation areas through the transit
   location is valued. In Odoo 19 a stock-to-transit move is neither an
@@ -694,8 +694,8 @@ Changelog
   goods left in the transit location, so the transit account is cleared.
   Entries already posted at 0 are not changed.
 
-19.0.1.0.20
------------
+19.0.1.0.20 (2026-11-11)
+------------------------
 
 - Fix: the lines of an OBYC stock entry get the valuation area of the
   stock move (for example the area of the warehouse). Until now the area
