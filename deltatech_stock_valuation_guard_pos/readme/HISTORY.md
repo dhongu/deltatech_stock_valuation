@@ -1,3 +1,7 @@
+## 19.0.1.0.4 (2026-12-10)
+
+- Description: a note explains that the "In-App Purchases" label on the Apps Store comes from the standard Point of Sale module, not from this module.
+
 ## 19.0.1.0.3 (2026-11-04)
 
 - Consultant sheet reviewed: Odoo 19 bookkeeping mechanics, steps order, screenshots.

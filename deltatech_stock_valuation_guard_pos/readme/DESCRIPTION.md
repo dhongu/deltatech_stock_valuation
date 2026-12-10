@@ -15,3 +15,5 @@ directly (scan, variant card); when the variant is chosen in the configurator, t
 product shows up in the control lists of *Stock Valuation Guard* instead.
 
 The module is installed automatically with *Stock Valuation Guard* and *Point of Sale*.
+
+**About the "In-App Purchases" label on the Odoo Apps Store.** This module does not use any IAP service and does not consume credits. On Odoo 19 the label comes from the standard Point of Sale module, which depends on `partner_autocomplete` (Odoo's partner autocomplete service).
