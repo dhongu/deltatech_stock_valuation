@@ -1,0 +1,55 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* deltatech_stock_valuation_guard_pos
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 13:19+0000\n"
+"PO-Revision-Date: 2026-12-11 13:19+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ro\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: deltatech_stock_valuation_guard_pos
+#. odoo-javascript
+#: code:addons/deltatech_stock_valuation_guard_pos/static/src/js/pos_store.esm.js:0
+msgid ""
+"%s has no cost, so its sale would leave the stock with no value. Ask the "
+"manager to set the cost of the product."
+msgstr ""
+"%s nu are cost, deci vânzarea lui ar lăsa stocul fără valoare. Cereți "
+"managerului să seteze costul produsului."
+
+#. module: deltatech_stock_valuation_guard_pos
+#: model:ir.model,name:deltatech_stock_valuation_guard_pos.model_res_company
+msgid "Companies"
+msgstr "Companii"
+
+#. module: deltatech_stock_valuation_guard_pos
+#: model:ir.model.fields,field_description:deltatech_stock_valuation_guard_pos.field_res_company__display_name
+#: model:ir.model.fields,field_description:deltatech_stock_valuation_guard_pos.field_stock_move__display_name
+msgid "Display Name"
+msgstr "Nume afișat"
+
+#. module: deltatech_stock_valuation_guard_pos
+#: model:ir.model.fields,field_description:deltatech_stock_valuation_guard_pos.field_res_company__id
+#: model:ir.model.fields,field_description:deltatech_stock_valuation_guard_pos.field_stock_move__id
+msgid "ID"
+msgstr "ID"
+
+#. module: deltatech_stock_valuation_guard_pos
+#. odoo-javascript
+#: code:addons/deltatech_stock_valuation_guard_pos/static/src/js/pos_store.esm.js:0
+msgid "Product without cost"
+msgstr "Produs fără cost"
+
+#. module: deltatech_stock_valuation_guard_pos
+#: model:ir.model,name:deltatech_stock_valuation_guard_pos.model_stock_move
+msgid "Stock Move"
+msgstr "Mișcare stoc"
