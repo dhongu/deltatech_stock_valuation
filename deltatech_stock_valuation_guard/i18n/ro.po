@@ -1,0 +1,254 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* deltatech_stock_valuation_guard
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 13:19+0000\n"
+"PO-Revision-Date: 2026-12-11 13:19+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ro\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: deltatech_stock_valuation_guard
+#. odoo-python
+#: code:addons/deltatech_stock_valuation_guard/models/product_category.py:0
+msgid ""
+"%(categories)s categories now use the cost method of the company. The "
+"previous costs of %(products)s products are saved in the attachment "
+"%(file)s."
+msgstr ""
+"Categoriile %(categories)s folosesc acum metoda de cost a companiei. "
+"Costurile anterioare ale produselor %(products)s sunt salvate în atașamentul"
+" %(file)s."
+
+#. module: deltatech_stock_valuation_guard
+#. odoo-python
+#: code:addons/deltatech_stock_valuation_guard/models/stock_move.py:0
+msgid "%(product)s enters the stock with no value"
+msgstr "%(product)s intră în stoc fără valoare"
+
+#. module: deltatech_stock_valuation_guard
+#. odoo-python
+#: code:addons/deltatech_stock_valuation_guard/models/stock_move.py:0
+msgid "%(product)s has no cost"
+msgstr "%(product)s nu are cost"
+
+#. module: deltatech_stock_valuation_guard
+#: model:ir.model.fields,help:deltatech_stock_valuation_guard.field_res_company__valuation_guard_zero_cost
+#: model:ir.model.fields,help:deltatech_stock_valuation_guard.field_res_config_settings__valuation_guard_zero_cost
+msgid ""
+"A stock move of a storable product cannot be validated when it would carry "
+"no value: an incoming move valued at zero, or an outgoing move of a product "
+"without cost."
+msgstr ""
+"O mișcare de stoc a unui produs stocabil nu poate fi validată dacă ar rămâne"
+" fără valoare: o mișcare de intrare valorizată la zero sau o mișcare de "
+"ieșire a unui produs fără cost."
+
+#. module: deltatech_stock_valuation_guard
+#: model_terms:ir.ui.view,arch_db:deltatech_stock_valuation_guard.res_config_settings_view_form
+msgid ""
+"A storable product cannot enter the stock at zero value, nor leave it "
+"without a cost"
+msgstr ""
+"Un produs stocabil nu poate intra în stoc la valoare zero și nici nu poate "
+"ieși din stoc fără cost"
+
+#. module: deltatech_stock_valuation_guard
+#: model_terms:ir.ui.view,arch_db:deltatech_stock_valuation_guard.res_config_settings_view_form
+msgid "Align the categories"
+msgstr "Aliniază categoriile"
+
+#. module: deltatech_stock_valuation_guard
+#: model:ir.model.fields,field_description:deltatech_stock_valuation_guard.field_res_company__valuation_guard_zero_cost
+#: model:ir.model.fields,field_description:deltatech_stock_valuation_guard.field_res_config_settings__valuation_guard_zero_cost
+#: model_terms:ir.ui.view,arch_db:deltatech_stock_valuation_guard.res_config_settings_view_form
+msgid "Block Unvalued Moves"
+msgstr "Blochează mișcările fără valoare"
+
+#. module: deltatech_stock_valuation_guard
+#. odoo-python
+#: code:addons/deltatech_stock_valuation_guard/models/product_category.py:0
+msgid "Categories aligned"
+msgstr "Categorii aliniate"
+
+#. module: deltatech_stock_valuation_guard
+#. odoo-python
+#: code:addons/deltatech_stock_valuation_guard/models/stock_valuation_guard.py:0
+#: model:ir.actions.server,name:deltatech_stock_valuation_guard.action_misaligned_categories
+#: model:ir.ui.menu,name:deltatech_stock_valuation_guard.menu_misaligned_categories
+msgid "Categories with Another Cost Method"
+msgstr "Categorii cu altă metodă de cost"
+
+#. module: deltatech_stock_valuation_guard
+#: model:ir.model,name:deltatech_stock_valuation_guard.model_res_company
+msgid "Companies"
+msgstr "Companii"
+
+#. module: deltatech_stock_valuation_guard
+#: model:ir.model,name:deltatech_stock_valuation_guard.model_res_config_settings
+msgid "Config Settings"
+msgstr "Setări de configurare"
+
+#. module: deltatech_stock_valuation_guard
+#: model:ir.model.fields,field_description:deltatech_stock_valuation_guard.field_res_config_settings__valuation_guard_cost_method
+msgid "Cost Method"
+msgstr "Metodă de cost"
+
+#. module: deltatech_stock_valuation_guard
+#: model:ir.model.fields,field_description:deltatech_stock_valuation_guard.field_product_category__display_name
+#: model:ir.model.fields,field_description:deltatech_stock_valuation_guard.field_res_company__display_name
+#: model:ir.model.fields,field_description:deltatech_stock_valuation_guard.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:deltatech_stock_valuation_guard.field_stock_move__display_name
+#: model:ir.model.fields,field_description:deltatech_stock_valuation_guard.field_stock_valuation_guard__display_name
+msgid "Display Name"
+msgstr "Nume afișat"
+
+#. module: deltatech_stock_valuation_guard
+#. odoo-python
+#: code:addons/deltatech_stock_valuation_guard/models/product_category.py:0
+msgid "Every product category already uses the cost method of the company."
+msgstr ""
+"Toate categoriile de produse folosesc deja metoda de cost a companiei."
+
+#. module: deltatech_stock_valuation_guard
+#: model:ir.model.fields,help:deltatech_stock_valuation_guard.field_res_company__valuation_guard_unique_method
+#: model:ir.model.fields,help:deltatech_stock_valuation_guard.field_res_config_settings__valuation_guard_unique_method
+msgid ""
+"Every product category must use the cost method and the valuation of the "
+"company."
+msgstr ""
+"Toate categoriile de produse trebuie să folosească metoda de cost și "
+"evaluarea companiei."
+
+#. module: deltatech_stock_valuation_guard
+#: model_terms:ir.ui.view,arch_db:deltatech_stock_valuation_guard.res_config_settings_view_form
+msgid ""
+"Every product category uses the cost method and the valuation of the company"
+msgstr ""
+"Toate categoriile de produse folosesc metoda de cost și evaluarea companiei"
+
+#. module: deltatech_stock_valuation_guard
+#: model_terms:ir.ui.view,arch_db:deltatech_stock_valuation_guard.res_config_settings_view_form
+msgid ""
+"Every product category will take the cost method and the valuation of the "
+"company. Odoo recomputes the cost of the products of the changed categories;"
+" the current costs are saved in an attachment on the company first. Try it "
+"on a test database first. Continue?"
+msgstr ""
+"Toate categoriile de produse vor prelua metoda de cost și evaluarea "
+"companiei. Odoo recalculează costul produselor din categoriile modificate; "
+"costurile curente sunt salvate mai întâi într-un atașament pe companie. "
+"Încercați mai întâi pe o copie a bazei de date."
+
+#. module: deltatech_stock_valuation_guard
+#: model:ir.model.fields,field_description:deltatech_stock_valuation_guard.field_product_category__id
+#: model:ir.model.fields,field_description:deltatech_stock_valuation_guard.field_res_company__id
+#: model:ir.model.fields,field_description:deltatech_stock_valuation_guard.field_res_config_settings__id
+#: model:ir.model.fields,field_description:deltatech_stock_valuation_guard.field_stock_move__id
+#: model:ir.model.fields,field_description:deltatech_stock_valuation_guard.field_stock_valuation_guard__id
+msgid "ID"
+msgstr "ID"
+
+#. module: deltatech_stock_valuation_guard
+#: model:ir.actions.server,name:deltatech_stock_valuation_guard.action_zero_valued_moves
+#: model:ir.ui.menu,name:deltatech_stock_valuation_guard.menu_zero_valued_moves
+msgid "Moves Valued at Zero"
+msgstr "Mișcări valorizate la zero"
+
+#. module: deltatech_stock_valuation_guard
+#. odoo-python
+#: code:addons/deltatech_stock_valuation_guard/models/stock_valuation_guard.py:0
+msgid "Moves Valued at Zero (last %(days)s days)"
+msgstr "Mișcări valorizate la zero (ultimele %(days)s zile)"
+
+#. module: deltatech_stock_valuation_guard
+#: model:ir.model.fields,field_description:deltatech_stock_valuation_guard.field_res_company__valuation_guard_unique_method
+#: model:ir.model.fields,field_description:deltatech_stock_valuation_guard.field_res_config_settings__valuation_guard_unique_method
+#: model_terms:ir.ui.view,arch_db:deltatech_stock_valuation_guard.res_config_settings_view_form
+msgid "One Cost Method"
+msgstr "O singură metodă de cost"
+
+#. module: deltatech_stock_valuation_guard
+#: model:ir.model,name:deltatech_stock_valuation_guard.model_product_category
+msgid "Product Category"
+msgstr "Categorie produs"
+
+#. module: deltatech_stock_valuation_guard
+#: model:ir.model,name:deltatech_stock_valuation_guard.model_stock_move
+msgid "Stock Move"
+msgstr "Mișcare stoc"
+
+#. module: deltatech_stock_valuation_guard
+#: model:ir.model,name:deltatech_stock_valuation_guard.model_stock_valuation_guard
+msgid "Stock Valuation Guard - control lists"
+msgstr "Protecție evaluare stoc - liste de control"
+
+#. module: deltatech_stock_valuation_guard
+#. odoo-python
+#: code:addons/deltatech_stock_valuation_guard/models/stock_valuation_guard.py:0
+#: model:ir.actions.server,name:deltatech_stock_valuation_guard.action_zero_valued_stock
+#: model:ir.ui.menu,name:deltatech_stock_valuation_guard.menu_zero_valued_stock
+msgid "Stock Valued at Zero"
+msgstr "Stoc valorizat la zero"
+
+#. module: deltatech_stock_valuation_guard
+#. odoo-python
+#: code:addons/deltatech_stock_valuation_guard/models/stock_valuation_guard.py:0
+#: model:ir.actions.server,name:deltatech_stock_valuation_guard.action_products_without_cost
+#: model:ir.ui.menu,name:deltatech_stock_valuation_guard.menu_products_without_cost
+msgid "Storable Products without Cost"
+msgstr "Produse stocabile fără cost"
+
+#. module: deltatech_stock_valuation_guard
+#. odoo-python
+#: code:addons/deltatech_stock_valuation_guard/models/product_category.py:0
+msgid ""
+"The company %(company)s uses one cost method for every product category: %(method)s, %(valuation)s.\n"
+"These categories differ: %(categories)s."
+msgstr ""
+"Compania %(company)s folosește o singură metodă de cost pentru toate categoriile de produse: %(method)s, %(valuation)s.\n"
+"Aceste categorii diferă: %(categories)s."
+
+#. module: deltatech_stock_valuation_guard
+#. odoo-python
+#: code:addons/deltatech_stock_valuation_guard/models/stock_move.py:0
+msgid ""
+"These stock moves would carry no value:\n"
+"%(lines)s\n"
+"\n"
+"Set the cost of the product, or the price on the purchase order, before validating."
+msgstr ""
+"Aceste mișcări de stoc ar rămâne fără valoare:\n"
+"%(lines)s\n"
+"\n"
+"Setați costul produsului sau prețul din comanda de achiziție înainte de validare."
+
+#. module: deltatech_stock_valuation_guard
+#: model:ir.model.fields,field_description:deltatech_stock_valuation_guard.field_res_config_settings__valuation_guard_inventory_valuation
+msgid "Valuation"
+msgstr "Evaluare"
+
+#. module: deltatech_stock_valuation_guard
+#: model:ir.ui.menu,name:deltatech_stock_valuation_guard.menu_valuation_guard
+msgid "Valuation Control"
+msgstr "Control evaluare"
+
+#. module: deltatech_stock_valuation_guard
+#. odoo-python
+#: code:addons/deltatech_stock_valuation_guard/models/stock_valuation_guard.py:0
+msgid "id"
+msgstr "id"
+
+#. module: deltatech_stock_valuation_guard
+#. odoo-python
+#: code:addons/deltatech_stock_valuation_guard/models/stock_valuation_guard.py:0
+msgid "is_storable"
+msgstr "is_storable"
