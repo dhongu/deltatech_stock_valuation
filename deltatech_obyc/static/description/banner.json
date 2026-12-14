@@ -7,5 +7,6 @@
     "SAP OBYC-style transaction keys",
     "Source, destination & valuation accounts",
     "Rules by class, area & modifier"
-  ]
+  ],
+  "screenshot": "abstract"
 }

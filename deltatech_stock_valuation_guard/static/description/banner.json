@@ -4,5 +4,6 @@
   "icon": "box",
   "edition": "community",
   "lang": "en",
-  "features": ["One cost method for all categories", "Blocks stock moves at zero value", "Valuation control lists"]
+  "features": ["One cost method for all categories", "Blocks stock moves at zero value", "Valuation control lists"],
+  "screenshot": "abstract"
 }
