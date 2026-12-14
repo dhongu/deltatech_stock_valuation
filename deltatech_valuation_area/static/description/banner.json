@@ -7,5 +7,6 @@
     "Per warehouse or location assignment",
     "Auto-propagates to accounting lines",
     "Required on lines for storable products"
-  ]
+  ],
+  "screenshot": "abstract"
 }
