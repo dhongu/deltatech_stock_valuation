@@ -4,7 +4,7 @@
 
 {
     "name": "OBYC - Account Determination",
-    "version": "19.0.1.0.24",
+    "version": "19.0.1.0.25",
     "summary": "Implementare OBYC-style account mapping pentru tranzacții de stoc",
     "category": "Valuation/Valuation",
     "author": "Terrabit, Dorin Hongu",
@@ -25,6 +25,7 @@
         "stock",
         "account",
         "stock_account",
+        "sale_stock",
         "purchase_stock",
         "stock_landed_costs",
         "deltatech_valuation_area",
