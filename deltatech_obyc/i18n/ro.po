@@ -106,6 +106,7 @@ msgstr "Clasă de evaluare"
 #. module: deltatech_obyc
 #. odoo-python
 #: code:addons/deltatech_obyc/models/product_account_determination.py:0
+#: code:addons/deltatech_obyc/wizard/sale_make_invoice_advance.py:0
 msgid "Go to the configuration"
 msgstr "Mergi la configurare"
 
@@ -348,3 +349,11 @@ msgstr "Diferență de preț: %(name)s"
 #: code:addons/deltatech_obyc/models/account_move_line.py:0
 msgid "Set the exchange difference accounts of the company %(company)s to post the invoice."
 msgstr "Setați conturile de diferențe de curs ale companiei %(company)s pentru a posta factura."
+
+#. module: deltatech_obyc
+#. odoo-python
+#: code:addons/deltatech_obyc/wizard/sale_make_invoice_advance.py:0
+msgid ""
+"Set the down payment account of the company %(company)s (419) to create down "
+"payment invoices."
+msgstr "Setați contul de avans al companiei %(company)s (419) pentru a crea facturi de avans."

@@ -248,6 +248,9 @@ Date minime pentru demo:
    postează. Opțional, creați regula **Diferență de preț la recepție stoc** (clasă + arie), cu
    Contul de evaluare 371/30x și Contul sursă 408; fără ea se folosește regula **Recepție stoc de
    la furnizor**.
+9. **Contul de avans al firmei** (versiunea 19.0.1.0.25): *Contabilitate → Configurare → Setări*,
+   la conturile produselor → **Cont plată în avans** → 419 (4191). Localizarea RO nu îl completează.
+   Fără el, la firmele din România factura de avans pentru produsele cu clasă nu se creează.
 
 Regula se caută **exact** pe combinația cheie + clasă + arie + modificator + companie: o regulă cu
 modificator gol nu acoperă un tip de operațiune care are modificator. Dacă toate cele trei conturi
@@ -446,6 +449,25 @@ iar serviciul (sau consumabilul) moștenește clasa de evaluare din categorie.
 
 ![Factura unui serviciu fără arie de evaluare, pe 704](screenshots/09b_service_invoice_no_area.png)
 
+### Pasul 9c — Factura de avans din comanda de vânzare (OBYC-008)
+
+*Vânzări → Comenzi → Comenzi* → comanda confirmată, 2 buc. × 150 lei, TVA 21% → **Creează o factură** →
+**Plată în avans (procent)**, 30% → **Creează ciornă** → **Confirmă** → tabul **Elemente jurnal**.
+Pentru o sumă fixă (cu TVA inclus), alegeți **Plată în avans (valoare fixă)**.
+
+1. **Verificați factura de avans:** Dr 4111 108,90 = Cr 419 90,00 + Cr 4427 18,90. Avansul nu
+   trece pe venituri.
+
+![Factura de avans, pe 419](screenshots/09c_down_payment_invoice.png)
+
+2. **Creați factura finală** din aceeași comandă: **Creează o factură** → **Factură normală**.
+3. **Verificați:** venitul este întreg pe 707 (300,00 lei), linia de avans închide 419 (90,00 lei; cu
+   storno activ, credit −90,00, în roșu),
+   TVA-ul rămas este 44,10 lei, iar clientul mai are de plată 254,10 lei. Soldul 419 pe comandă
+   este zero, fără notă manuală.
+
+![Factura finală care închide avansul](screenshots/09c_final_invoice.png)
+
 ### Pasul 10 — Costul de achiziție (landed cost) pe o recepție
 
 *Inventar → Operații → Ajustări → Costuri adiționale* → document nou pe o recepție de 10 buc.,
@@ -610,7 +632,7 @@ Observații:
 | `stock_account` | evaluarea în timp real; OBYC înlocuiește conturile notelor de stoc pentru produsele cu clasă |
 | `stock_landed_costs` | costurile de achiziție; OBYC dă contul de stoc prin cheia **Costuri Adiționale Stoc** |
 | `purchase_stock` | recepțiile din comenzi de achiziție |
-| `sale` | factura de avans din comanda de vânzare, pe contul de avans al firmei (419) |
+| `sale_stock` | factura de avans din comanda de vânzare, pe contul de avans al firmei (419) |
 | `deltatech_stock_valuation` | (opțional) evaluarea cantitativ-valorică pe arie, construită din liniile notelor OBYC |
 | `account` (storno) | înregistrarea în roșu a retururilor |
 | Jurnalul de TVA / D300 (`l10n_ro`) | D300 se calculează din grilele fiscale (tag-urile de taxă) ale liniilor de factură, nu din soldul 4427; OBYC nu schimbă taxele, iar o notă contabilă manuală pe 4427 nu apare în D300 |
@@ -648,6 +670,7 @@ Observații:
 - [ ] nota livrării: Dr 607 / Cr 371 (sau Dr 711 / Cr 345 la produse finite)
 - [ ] nota de stoc poartă **data validării** documentului, nu data efectivă a mișcării: validați recepțiile și livrările în luna în care au avut loc
 - [ ] factura de vânzare: Dr 4111 / Cr 707 + 4427, **fără** linii 607/371; nota de credit pentru retur pe același 707 (reducerile de preț acordate după facturare se înregistrează pe 709, manual)
+- [ ] firma are **Cont plată în avans** 419; factura de avans: Dr 4111 / Cr 419 + 4427; factura finală închide 419 și TVA-ul avansului (Pasul 9c)
 - [ ] factura cu două sau mai multe produse OBYC (clase diferite) se confirmă, fiecare linie pe contul clasei ei
 - [ ] cu **Contabilitate storno** activ, nota returului are sume negative pe **aceleași conturi** ca operațiunea inițială
 - [ ] costul de achiziție: Dr 371 / Cr contul liniei de cost; contul liniei de cost este contul facturii de transport (408), care se stinge; produsul de transport nu are ca cont de cheltuială 624
@@ -672,6 +695,7 @@ Observații:
 | „Cheia de tranzacție nu a putut fi determinată pentru mișcarea de la {source_usage} la {dest_usage}." | mișcare între tipuri de locații pe care modulul nu le cunoaște (de exemplu tranzit → client); acoladele rămân în text, fără tipurile de locații (defect de afișare) | refaceți fluxul prin locații interne sau cereți extinderea cheilor |
 | „Zona de evaluare nu este definită" | compania folosește arii de evaluare, dar nici compania, nici depozitul, nici locația nu au arie; pe facturi, mesajul apare doar la produsele stocabile (serviciile și consumabilele se confirmă fără arie, Pasul 9b) | completați aria pe companie, depozit sau locație |
 | „Locațiile sursă și destinație trebuie să aibă aceeași zonă de evaluare pentru mișcările interne." | transfer intern între locații din arii diferite | folosiți un transfer prin tranzit (chei **Ieșire / Intrare transfer intern**, exemplul din secțiunea 5) |
+| „Setați contul de avans al companiei … (419) pentru a crea facturi de avans." | firmă din România fără cont de avans, comandă cu produse cu clasă | **Mergi la configurare** → completați **Cont plată în avans** cu 419 (secțiunea 5, punctul 9) |
 | „Cheia de tranzacție nu este definită. Setați-o în context." | un flux standard cere conturile unui produs cu clasă de evaluare fără să treacă prin OBYC | semnalați fluxul echipei de dezvoltare; temporar, procesați produsul fără clasă |
 
 **Limitări cunoscute** (detaliate în `readme/bugs.md`; nu sunt funcționalități):
@@ -747,7 +771,8 @@ Observații:
   (procent sau sumă fixă) funcționează și pentru produsele cu clasă de evaluare. Avansul se
   înregistrează pe contul de avans al firmei, din setările aplicației Contabilitate, iar factura finală îl
   închide împreună cu TVA. Localizarea RO nu completează acest cont: setați-l pe 419. Fără el,
-  avansul merge pe contul de venit din regula **Venituri**, ca la produsele standard Odoo.
+  la firmele din România asistentul se oprește și trimite la setări; la celelalte firme avansul
+  merge pe contul de venit din regula **Venituri**, ca la produsele standard Odoo (Pasul 9c).
 - **OBYC-009 — reparat în 19.0.1.0.21:** transferul între arii prin tranzit este evaluat (la
   plecare costul curent, la sosire valoarea ieșirii), deci notele nu mai ies cu 0 (Pasul 8b).
   Notele postate înainte de reparație cu valoare 0 nu se corectează automat.
@@ -789,6 +814,8 @@ produs de pe factura de vânzare și de pe cea de furnizor, apoi capturează ecr
 | `08b_transit_in_entry.png` | nota de intrare prin tranzit: Dr 371.02 / Cr 371.09, aceeași valoare, pe aria care primește |
 | `09_sale_invoice_no_cogs.png` | factura de vânzare: Dr 4111 / Cr 707 + 4427, fără linii de cost |
 | `09b_service_invoice_no_area.png` | factura unui serviciu fără arie de evaluare: linia pe 704, contul de venit al categoriei |
+| `09c_down_payment_invoice.png` | factura de avans din comandă: Dr 4111 / Cr 419 + 4427 |
+| `09c_final_invoice.png` | factura finală: venitul pe 707, avansul închis pe 419 |
 | `10_landed_cost_entry.png` | nota costului de achiziție: Dr 371 / Cr contul liniei de cost |
 
 ## 11. Observații pentru manual

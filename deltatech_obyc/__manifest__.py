@@ -25,7 +25,7 @@
         "stock",
         "account",
         "stock_account",
-        "sale",
+        "sale_stock",
         "purchase_stock",
         "stock_landed_costs",
         "deltatech_valuation_area",

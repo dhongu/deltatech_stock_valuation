@@ -2,6 +2,7 @@
 # See README.rst file on addons root folder for license details
 
 from odoo import models
+from odoo.exceptions import RedirectWarning
 
 
 class SaleAdvancePaymentInv(models.TransientModel):
@@ -15,10 +16,13 @@ class SaleAdvancePaymentInv(models.TransientModel):
         Cu `skip` conturile vin goale; contul de avans al firmei are oricum prioritate
         (`_prepare_down_payment_invoice_values`).
 
-        Fără cont de avans pe firmă, nucleul folosește contul de venit al produsului. La
-        OBYC acesta este cel din regula `stock_income`. Trebuie întors explicit: linia de
-        avans nu are produs, deci cu cont gol ar primi cel mai frecvent cont al
-        partenerului sau contul implicit al jurnalului."""
+        Fără cont de avans pe firmă:
+        - la firmele din România asistentul se oprește și trimite la setări: avansul se
+          înregistrează pe 419, nu pe venituri;
+        - la celelalte se folosește, ca în nucleu, contul de venit al produsului, adică cel
+          din regula `stock_income`. Trebuie întors explicit: linia de avans nu are produs,
+          deci cu cont gol ar primi cel mai frecvent cont al partenerului sau contul
+          implicit al jurnalului."""
         # cheia se pune pe produs: vine din liniile comenzii, cu mediul lor, nu al wizardului
         account = super()._get_down_payment_account(product.with_context(transaction_key="skip"))
         company = self.company_id
@@ -27,6 +31,15 @@ class SaleAdvancePaymentInv(models.TransientModel):
         product = product.with_company(company)
         if not product._get_valuation_class():
             return account
+        if company.account_fiscal_country_id.code == "RO":
+            raise RedirectWarning(
+                self.env._(
+                    "Set the down payment account of the company %(company)s (419) to create down payment invoices.",
+                    company=company.display_name,
+                ),
+                self.env.ref("account.action_account_config").id,
+                self.env._("Go to the configuration"),
+            )
         return self._obyc_get_income_account(product)
 
     def _obyc_get_income_account(self, product):
@@ -67,8 +80,7 @@ class SaleAdvancePaymentInv(models.TransientModel):
         if not company.use_valuation_area:
             return self.env["valuation.area"]
         order_lines = self.sale_order_ids.order_line.filtered(lambda line: line.product_id == product)
-        # `move_ids` vine din sale_stock
-        stock_moves = order_lines.move_ids if "move_ids" in order_lines._fields else False
+        stock_moves = order_lines.move_ids
         if stock_moves:
             return stock_moves[0]._get_valuation_area(raise_if_not_found=False)
         return company.valuation_area_id

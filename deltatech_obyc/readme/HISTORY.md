@@ -1,6 +1,6 @@
 ## 19.0.1.0.25 (2026-12-15)
 
-- Fix (OBYC-008): the down payment wizard of the sale order (percentage or fixed amount) no longer stops with "Transaction key is not defined" on orders with products that have a valuation class. The advance is posted on the down payment account of the company (Invoicing settings; 419 for Romanian companies) and the final invoice clears it together with its VAT. When the company has no down payment account, the advance goes to the income account of the `stock_income` rule, as Odoo does with the income account of standard products. The module now depends on `sale`.
+- Fix (OBYC-008): the down payment wizard of the sale order (percentage or fixed amount) no longer stops with "Transaction key is not defined" on orders with products that have a valuation class. The advance is posted on the down payment account of the company (Invoicing settings; 419 for Romanian companies) and the final invoice clears it together with its VAT. When the company has no down payment account, a Romanian company is sent to the settings to fill it in (an advance is not revenue); for other companies the advance goes to the income account of the `stock_income` rule, as Odoo does with the income account of standard products. The module now depends on `sale_stock`.
 
 ## 19.0.1.0.24 (2026-11-20)
 

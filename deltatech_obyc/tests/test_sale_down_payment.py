@@ -201,8 +201,6 @@ class TestSaleDownPayment(DownPaymentCases, DownPaymentCommon):
         """Fără cont de avans pe firmă, regula se alege după aria depozitului din livrare."""
         self.company.downpayment_account_id = False
         order = self._order(self.product_obyc)
-        if "move_ids" not in order.order_line._fields:
-            self.skipTest("sale_stock is not installed")
         area = self.env["valuation.area"].create({"name": "WH Area", "code": "WHA", "company_id": self.company.id})
         account = self.account_income.copy({"code": "707992"})
         self.rule_income.copy({"valuation_area_id": area.id, "acc_dest_id": account.id})
@@ -249,3 +247,12 @@ class TestSaleDownPaymentRo(DownPaymentCases, DownPaymentCommon):
         down_payment = self._percentage(self._order(self.product_obyc))
         tax_line = down_payment.line_ids.filtered("tax_line_id")
         self.assertEqual(tax_line.account_id.code[:4], "4427")
+
+    def test_no_company_account(self):
+        """Firmă din România fără cont de avans: trimitere la setări, nu avans pe venituri."""
+        self.company.downpayment_account_id = False
+        order = self._order(self.product_obyc)
+        with self.assertRaises(RedirectWarning) as error:
+            self._percentage(order)
+        self.assertEqual(error.exception.args[1], self.env.ref("account.action_account_config").id)
+        self.assertFalse(order.invoice_ids)
