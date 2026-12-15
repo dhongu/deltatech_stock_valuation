@@ -43,12 +43,12 @@ Review date: 2026-10-01. Target version: Odoo 19.
 
 ## OBYC-004 — P3: A full invoice issued before delivery is booked as revenue, not as an advance
 
-- **Status:** Open (accounting policy limitation, not a defect of the module). Priority lowered from P2 on 2026-10-01: the core books the same way for any product, and the standard solution is the down payment invoice (Dr 4111 / Cr 419 + 4427), which the final invoice clears; its OBYC blocker is tracked separately as OBYC-008.
+- **Status:** Open (accounting policy limitation, not a defect of the module). Priority lowered from P2 on 2026-10-01: the core books the same way for any product, and the standard solution is the down payment invoice (Dr 4111 / Cr 419 + 4427), which the final invoice clears; its OBYC blocker (OBYC-008) is fixed in 19.0.1.0.25.
 - **Location:** No implementation; the revenue line uses the `stock_income` rule regardless of the delivery.
 - **Trigger:** Post a full customer invoice (not a down payment) before the goods are delivered and before control is transferred.
 - **Actual behavior:** The invoice credits 707/701.
 - **Expected behavior:** Without transfer of control, the amount is an advance: Dr 4111 / Cr 419 + 4427 (VAT due when the invoice is issued, Fiscal Code art. 282 (2) a)). At delivery the cost is booked (Dr 607 / Cr 371). With down-payment invoices, the final invoice that deducts the advance clears 419 and its VAT, with no manual entry. Only when a full invoice posted before delivery was reclassified manually to 419 is the revenue recognized at delivery by Dr 419 = Cr 707 (701), without new VAT; OMFP item 311^1 speaks of amounts collected, for invoices not yet collected this is the usual practice, to be confirmed with the accountant.
-- **Probable blocker (not tested):** the core down-payment wizard (`sale/wizard/sale_make_invoice_advance.py`, `_get_down_payment_account`) calls `get_product_accounts()` without a transaction key, so on orders with OBYC products it should stop with "Transaction key is not defined" (same mechanism as the accrued revenue wizard, OBYC-002). To confirm with a test.
+- **Down payment wizard:** until 19.0.1.0.25 the core wizard stopped on orders with OBYC products; fixed, see OBYC-008. Set the down payment account of the company to 419.
 - **Impact:** Revenue recognized before the transfer of control (OMFP 1802/2014, items 311^1 (2), 441, 442). Not invoicing the cost lines (OBYC behavior) does not solve this case on its own. "Bill and hold" (ex-works) is an exception: goods leave the stock when ownership is transferred.
 - **Evidence:** Confirmed with the accounting reference (Pacioli) on 2026-10-01.
 - **Suggested fix:** Detect invoices posted before the related delivery and route their revenue to 419 (or require down-payment invoices), then regularize at delivery.
@@ -82,15 +82,16 @@ Review date: 2026-10-01. Target version: Odoo 19.
 - **Not a defect — storno on products without a valuation class:** the storno inversion in `_get_account_move_line_vals()` also applies to the core lines of returns of products without a valuation class. With `account_storno` enabled the company books every return in red, whatever the product; this is the intended behavior.
 - **Not a defect — landed cost on goods partly delivered:** the core `stock_landed_costs` capitalizes only the part still in stock; the account of the cost line for the delivered part is checked with the accountant. Core behavior, documented in the consultant sheet.
 
-## OBYC-008 — P2: The down payment wizard probably fails on orders with OBYC products
+## OBYC-008 — P2: The down payment wizard fails on orders with OBYC products
 
-- **Status:** Open (deduced from the code, not verified by a test).
-- **Location:** `sale/wizard/sale_make_invoice_advance.py`, `_get_down_payment_account()`, which calls `get_product_accounts()` without a transaction key; `models/product_template.py`, `_get_product_accounts()`.
+- **Status:** Fixed in 19.0.1.0.25. Confirmed on a test database on 2026-12-15 (percentage and fixed amount, with or without a down payment account on the company).
+- **Location:** `sale/wizard/sale_make_invoice_advance.py`, `_get_down_payment_account()`, which calls `get_product_accounts()` without a transaction key even when the company has a down payment account; `models/product_template.py`, `_get_product_accounts()`.
 - **Trigger:** Create a down payment invoice from a sale order with products that have an OBYC valuation class.
-- **Expected failure:** "Transaction key is not defined", raised by `_get_product_accounts()` when the context has no `transaction_key`.
-- **Impact:** Down payment invoices (OBYC-004, Dr 4111 / Cr 419) cannot be created from the wizard for these orders.
-- **Suggested fix:** Run the wizard with a transaction key (or `skip` and the down payment account from the settings), as for the COGS lines.
-- **Validation needed:** A test that creates a down payment invoice from an order with an OBYC product.
+- **Actual behavior (before the fix):** The wizard stopped with "Transaction key is not defined", so down payment invoices (OBYC-004, Dr 4111 / Cr 419) could not be created for these orders.
+- **Fix:** `wizard/sale_make_invoice_advance.py` calls the core `_get_down_payment_account()` with `transaction_key="skip"` in the context of the product only. With a down payment account on the company (Invoicing settings), the advance is posted on it. Without one, the advance goes to the income account of the `stock_income` rule, as the core does with the income account of standard products. `skip` alone is not enough for this case: the down payment line has no product, so with an empty account it would get the most frequent account of the partner or the default account of the journal. If the rule is missing too, the wizard points to the configuration, as the invoice does.
+- **Dependency:** The module now depends on `sale`, which did not come through the other dependencies (`purchase_stock` → `purchase` → `account`).
+- **Configuration:** `l10n_ro` does not set the down payment account of the company; set it to 419, otherwise the advance is booked as revenue.
+- **Validation:** `tests/test_sale_down_payment.py`: percentage and fixed amount, the final invoice that clears the advance and its VAT, an order mixed with a product without valuation class, a company without down payment account, a salesperson without accounting rights; the main cases also on the Romanian chart with VAT (419 and 4427).
 
 ## OBYC-009 — P2: Transfers through the transit location may be posted at 0
 

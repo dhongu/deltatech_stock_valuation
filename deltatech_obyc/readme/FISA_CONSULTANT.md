@@ -610,6 +610,7 @@ Observații:
 | `stock_account` | evaluarea în timp real; OBYC înlocuiește conturile notelor de stoc pentru produsele cu clasă |
 | `stock_landed_costs` | costurile de achiziție; OBYC dă contul de stoc prin cheia **Costuri Adiționale Stoc** |
 | `purchase_stock` | recepțiile din comenzi de achiziție |
+| `sale` | factura de avans din comanda de vânzare, pe contul de avans al firmei (419) |
 | `deltatech_stock_valuation` | (opțional) evaluarea cantitativ-valorică pe arie, construită din liniile notelor OBYC |
 | `account` (storno) | înregistrarea în roșu a retururilor |
 | Jurnalul de TVA / D300 (`l10n_ro`) | D300 se calculează din grilele fiscale (tag-urile de taxă) ale liniilor de factură, nu din soldul 4427; OBYC nu schimbă taxele, iar o notă contabilă manuală pe 4427 nu apare în D300 |
@@ -715,10 +716,8 @@ Observații:
 - **OBYC-004 — factura emisă înainte de livrare.** O factură integrală (nu de avans) postată
   înainte de livrare înregistrează venitul pe 707, deși ar trebui tratată ca avans (Dr 4111 /
   Cr 419 + 4427; TVA exigibilă la emiterea facturii, art. 282 alin. (2) lit. a)). Recomandarea este
-  factura de avans până la livrare; atenție însă: asistentul standard de facturi de avans din
-  Vânzări cere conturile produsului fără cheie de tranzacție (`_get_down_payment_account`), deci,
-  după cod, se oprește cu „Cheia de tranzacție nu este definită" pe comenzile cu produse cu clasă de
-  evaluare — de verificat pe o comandă de test înainte de a recomanda fluxul clientului. Dacă
+  factura de avans până la livrare, creată cu asistentul standard din comanda de vânzare (de la
+  versiunea 19.0.1.0.25, vezi OBYC-008), cu contul de avans al firmei setat pe 419. Dacă
   factura finală deduce avansul, Odoo stinge singur 419 și TVA-ul avansului, **fără** notă
   manuală. Nota Dr 419 = Cr 707 (701), fără TVA nou, se face doar când o factură integrală postată
   înainte de livrare a fost reclasificată manual pe 419; OMFP pct. 311^1 vorbește de sume
@@ -744,10 +743,11 @@ Observații:
   în limba utilizatorului. Nu sunt defecte: storno-ul aplicat și liniilor standard ale produselor
   fără clasă (retururile se înregistrează în roșu la toate produsele firmelor cu storno) și costul
   de achiziție pe marfă parțial livrată (comportamentul nucleului `stock_landed_costs`, Pasul 10).
-- **OBYC-008 — facturile de avans din comandă (dedus din cod, netestat).** Asistentul de factură de
-  avans din comanda de vânzare cere conturile produsului fără cheie de tranzacție și se oprește
-  probabil cu „Transaction key is not defined” pe comenzile cu produse OBYC. Testați pe baza
-  clientului înainte de a folosi fluxul OBYC-004.
+- **OBYC-008 — reparat în 19.0.1.0.25:** asistentul de factură de avans din comanda de vânzare
+  (procent sau sumă fixă) funcționează și pentru produsele cu clasă de evaluare. Avansul se
+  înregistrează pe contul de avans al firmei, din setările aplicației Contabilitate, iar factura finală îl
+  închide împreună cu TVA. Localizarea RO nu completează acest cont: setați-l pe 419. Fără el,
+  avansul merge pe contul de venit din regula **Venituri**, ca la produsele standard Odoo.
 - **OBYC-009 — reparat în 19.0.1.0.21:** transferul între arii prin tranzit este evaluat (la
   plecare costul curent, la sosire valoarea ieșirii), deci notele nu mai ies cu 0 (Pasul 8b).
   Notele postate înainte de reparație cu valoare 0 nu se corectează automat.
