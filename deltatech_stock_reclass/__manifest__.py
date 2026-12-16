@@ -3,7 +3,7 @@
 
 {
     "name": "Stock Reclassification",
-    "version": "20.0.1.0.3",
+    "version": "20.0.1.0.4",
     "images": ["static/description/main_screenshot.png"],
     "summary": "Move stock from one account to another with a document, a transfer and a journal entry",
     "category": "Valuation/Valuation",

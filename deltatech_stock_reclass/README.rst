@@ -142,12 +142,14 @@ fields appears in the top right corner; the document stays in Draft|
 destination location back to the source one, with the same products and
 serial numbers) and posts a reversal entry: the same amounts with the
 accounts swapped (Dr source account / Cr destination account), dated
-today, in positive amounts. If the stock in the destination is no longer
-enough, the reversal is refused. A draft document has no transfer or
-entry: delete it. A validated document cannot be deleted, only reversed.
-Reverse it only from the document, not with *Reverse Entry* on the
-journal entry: that button does not reverse the transfer, so the
-document and the entry would no longer match.
+today, in positive amounts. Each reverse move is linked to the original
+move of the same line, so goods that left the stock come back at the
+cost they left with, not at the cost of the day. If the stock in the
+destination is no longer enough, the reversal is refused. A draft
+document has no transfer or entry: delete it. A validated document
+cannot be deleted, only reversed. Reverse it only from the document, not
+with *Reverse Entry* on the journal entry: that button does not reverse
+the transfer, so the document and the entry would no longer match.
 
 |Reversed document: the status is Reversed and the Reverse Transfer and
 Reversal Entry fields are highlighted next to the Transfer and Journal
@@ -189,6 +191,27 @@ Operations**) is visible only to the second one.
 
 Changelog
 =========
+
+20.0.1.0.4 (2026-12-16)
+-----------------------
+
+- On reversal, each move of the reverse transfer is linked to the move
+  of the same line in the original transfer (as the **Return** button
+  does), including when two lines have the same product. The goods come
+  back at the cost they left with, so the average or FIFO cost of the
+  product is also recomputed from that value; before, it was recomputed
+  from the cost of the day, although the move and the reversal entry had
+  the right value. Documents that are already reversed are not
+  recomputed.
+- Fix: the credit line of the journal entry, and of the reversal entry,
+  has the negative quantity and the unit of the line. It got quantity 1,
+  so the stock quantities read from the entries were wrong on the source
+  account
+  (`#149 <https://github.com/dhongu/deltatech_stock_valuation/issues/149>`__).
+- Fix: the lines of one document linked to the same vendor bill line are
+  checked together against the quantity of the bill line. Each line was
+  checked alone, so two lines of 6 passed on a bill line of 10
+  (`#148 <https://github.com/dhongu/deltatech_stock_valuation/issues/148>`__).
 
 19.0.1.0.3 (2026-11-12)
 -----------------------
