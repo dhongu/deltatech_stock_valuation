@@ -417,6 +417,69 @@ class TestStockReclassification(TransactionCase):
         self.assertEqual(doc.reverse_account_move_id.amount_total, 40.0)
         self.assertEqual(doc.reverse_picking_id.move_ids.value, 40.0)
 
+    def _reverse_after_cost_change(self, cost_method):
+        """Two lines of the same product (4 and 3 of 10 pieces at 10) leave the stock, the cost becomes 20,
+        then the document is reversed."""
+        categ = self.env["product.category"].create(
+            {
+                "name": f"Reclass {cost_method}",
+                "property_cost_method": cost_method,
+                "property_valuation": "real_time",
+                "property_stock_valuation_account_id": self.acc_a.id,
+            }
+        )
+        product = self.env["product.product"].create(
+            {"name": "Reclass link", "is_storable": True, "standard_price": 10.0, "categ_id": categ.id}
+        )
+        self._receive(product, 10)
+        doc = self._doc(qty=4, product=product, dest=self.outside)
+        doc.line_ids = [Command.create({"product_id": product.id, "quantity": 3.0})]
+        doc.action_validate()
+        product.with_company(self.company).standard_price = 20.0
+        doc.action_cancel()
+        direct = doc.picking_id.move_ids.sorted("id")
+        reverse = doc.reverse_picking_id.move_ids.sorted("id")
+        self.assertFalse(direct.origin_returned_move_id)
+        self.assertEqual(len(reverse), 2)
+        for direct_move, reverse_move in zip(direct, reverse, strict=True):
+            self.assertEqual(reverse_move.origin_returned_move_id, direct_move)
+            self.assertEqual(reverse_move.quantity, direct_move.quantity)
+            self.assertEqual(reverse_move.value, direct_move.value)
+            # the value computed by the core, without the correction made by the document
+            self.assertEqual(reverse_move._get_value(), direct_move.value)
+        self.assertEqual(reverse.mapped("value"), [40.0, 30.0])
+        return product.with_company(self.company)
+
+    def test_reverse_moves_linked_average(self):
+        """The cost of the product is recomputed with the value the goods left with:
+        (3 x 20 + 70) / 10, not 20."""
+        product = self._reverse_after_cost_change("average")
+        self.assertEqual(product.standard_price, 13.0)
+
+    def test_reverse_moves_linked_standard(self):
+        product = self._reverse_after_cost_change("standard")
+        self.assertEqual(product.standard_price, 20.0)
+
+    def test_reverse_moves_linked_internal_and_lots(self):
+        """Transfer inside the stock, two lots of the same product: each reverse move has its own
+        direct move and lot."""
+        product = self.env["product.product"].create(
+            {"name": "Reclass Lots", "is_storable": True, "tracking": "lot", "standard_price": 10.0}
+        )
+        lots = self.env["stock.lot"].create([{"name": name, "product_id": product.id} for name in ("RL1", "RL2")])
+        for lot in lots:
+            self._receive(product, 5, lot=lot)
+        doc = self._doc(qty=2, product=product, lot=lots[1], dest=self.sub)
+        doc.line_ids = [Command.create({"product_id": product.id, "quantity": 3.0, "lot_id": lots[0].id})]
+        doc.action_validate()
+        doc.action_cancel()
+        direct = doc.picking_id.move_ids.sorted("id")
+        reverse = doc.reverse_picking_id.move_ids.sorted("id")
+        for line, direct_move, reverse_move in zip(doc.line_ids, direct, reverse, strict=True):
+            self.assertEqual(reverse_move.origin_returned_move_id, direct_move)
+            self.assertEqual(reverse_move.move_line_ids.lot_id, line.lot_id)
+            self.assertEqual(direct_move.move_line_ids.lot_id, line.lot_id)
+
     def test_signed_quantity_on_the_entries(self):
         """The credit line has the negative quantity, on the entry and on the reversal."""
         self._receive(self.product, 10)

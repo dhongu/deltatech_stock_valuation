@@ -1,3 +1,10 @@
+## 19.0.1.0.4 (2026-12-16)
+
+- On reversal, each move of the reverse transfer is linked to the move of the same line in the original transfer (as the **Return** button does), including when two lines have the same product. The goods come back at the cost they left with, so the average or FIFO cost of the product is also recomputed from that value; before, it was recomputed from the cost of the day, although the move and the reversal entry had the right value. Documents that are already reversed are not recomputed.
+- Fix: the credit line of the journal entry, and of the reversal entry, has the negative quantity and the unit of the line. It got quantity 1, so the stock quantities read from the entries were wrong on the source account ([#149](https://github.com/dhongu/deltatech_stock_valuation/issues/149)).
+- Fix: the lines of one document linked to the same vendor bill line are checked together against the quantity of the bill line. Each line was checked alone, so two lines of 6 passed on a bill line of 10 ([#148](https://github.com/dhongu/deltatech_stock_valuation/issues/148)).
+- Tests: the SQL errors expected from the rule constraints no longer reach the log ([#159](https://github.com/dhongu/deltatech_stock_valuation/issues/159)).
+
 ## 19.0.1.0.3 (2026-11-12)
 
 - Consultant sheet: reclassification between two warehouses with their own stock accounts. The entry of the document takes the place of the inter-warehouse transfer entry, so the rule must have the account of the source warehouse as source and the account where the goods end up as destination (the account of the destination warehouse, or another stock account). Documentation only.
