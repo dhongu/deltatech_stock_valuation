@@ -400,9 +400,11 @@ class StockReclassificationLine(models.Model):
                 ]
             ).mapped("quantity")
         )
+        # the other lines of this document count too: none of them is done yet
+        siblings = self.reclassification_id.line_ids.filtered(lambda line: line.invoice_line_id == invoice_line)
         if (
             float_compare(
-                already + self.quantity,
+                already + sum(siblings.mapped("quantity")),
                 self._invoice_line_quantity(),
                 precision_rounding=self.product_id.uom_id.rounding,
             )

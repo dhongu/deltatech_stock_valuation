@@ -337,6 +337,22 @@ class TestStockReclassification(TransactionCase):
         third.action_validate()
         self.assertEqual(third.state, "done")
 
+    def test_bill_line_quantity_limit_in_the_same_document(self):
+        """Two lines of one document on the same bill line are checked together."""
+        self._receive(self.product, 20)
+        bill_line = self._bill(qty=10.0, price=10.0)
+        doc = self._doc(qty=6)
+        doc.line_ids.invoice_line_id = bill_line
+        doc.line_ids = [
+            Command.create({"product_id": self.product.id, "quantity": 6.0, "invoice_line_id": bill_line.id})
+        ]
+        with self.assertRaises(UserError):
+            doc.action_validate()
+        self.assertEqual(doc.state, "draft")
+        doc.line_ids[1].quantity = 4.0
+        doc.action_validate()
+        self.assertEqual(doc.state, "done")
+
     # ---------------------------------------------------------------- cancel
 
     def test_cancel_done_reverses_transfer_and_entry(self):
