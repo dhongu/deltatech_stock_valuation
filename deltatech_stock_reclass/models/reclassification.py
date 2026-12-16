@@ -137,8 +137,14 @@ class StockReclassification(models.Model):
         Its moves do not post the automatic valuation entry (the document posts its own).
 
         The reverse transfer uses the operation type of the original one: the source of the reversal can
-        be a location outside the warehouses, without an internal type of its own."""
+        be a location outside the warehouses, without an internal type of its own. Each reverse move is
+        linked to the move of the same line in the original transfer, as the Return button does: the goods
+        come back at the cost they left with, and the cost of the product is recomputed from that value."""
         self.ensure_one()
+        # the moves of a transfer are created in the order of the lines (see the pairing below)
+        origin_moves = (
+            self.picking_id.move_ids.sorted("id") if reverse else [self.env["stock.move"]] * len(self.line_ids)
+        )
         picking_type = self.picking_id.picking_type_id if reverse else self._get_picking_type(location_src)
         picking = self.env["stock.picking"].create(
             {
@@ -156,9 +162,10 @@ class StockReclassification(models.Model):
                             "location_id": location_src.id,
                             "location_dest_id": location_dest.id,
                             "company_id": self.company_id.id,
+                            "origin_returned_move_id": origin_move.id,
                         }
                     )
-                    for line in self.line_ids
+                    for line, origin_move in zip(self.line_ids, origin_moves, strict=True)
                 ],
             }
         )
@@ -196,6 +203,9 @@ class StockReclassification(models.Model):
                     "debit": 0.0,
                     "credit": line.value,
                     "product_id": line.product_id.id,
+                    # signed quantity, negative on credit: the stock valuation reads it from the entry
+                    "quantity": -line.quantity,
+                    "product_uom_id": line.product_id.uom_id.id,
                 }
             ),
             Command.create(
@@ -398,7 +408,10 @@ class StockReclassificationLine(models.Model):
                 ]
             ).mapped("quantity")
         )
-        if self.product_id.uom_id.compare(already + self.quantity, self._invoice_line_quantity()) > 0:
+        # the other lines of this document count too: none of them is done yet
+        siblings = self.reclassification_id.line_ids.filtered(lambda line: line.invoice_line_id == invoice_line)
+        total = already + sum(siblings.mapped("quantity"))
+        if self.product_id.uom_id.compare(total, self._invoice_line_quantity()) > 0:
             raise UserError(
                 self.env._(
                     "The reclassified quantity of %(product)s exceeds the quantity of the bill line %(bill)s.",
