@@ -196,6 +196,9 @@ class StockReclassification(models.Model):
                     "debit": 0.0,
                     "credit": line.value,
                     "product_id": line.product_id.id,
+                    # signed quantity, negative on credit: the stock valuation reads it from the entry
+                    "quantity": -line.quantity,
+                    "product_uom_id": line.product_id.uom_id.id,
                 }
             ),
             Command.create(

@@ -401,6 +401,21 @@ class TestStockReclassification(TransactionCase):
         self.assertEqual(doc.reverse_account_move_id.amount_total, 40.0)
         self.assertEqual(doc.reverse_picking_id.move_ids.value, 40.0)
 
+    def test_signed_quantity_on_the_entries(self):
+        """The credit line has the negative quantity, on the entry and on the reversal."""
+        self._receive(self.product, 10)
+        doc = self._doc(qty=6, dest=self.sub)
+        doc.action_validate()
+        doc.action_cancel()
+
+        def quantities(note):
+            return {line.account_id: line.quantity for line in note.line_ids}
+
+        self.assertEqual(quantities(doc.account_move_id), {self.acc_a: -6.0, self.acc_b: 6.0})
+        self.assertEqual(quantities(doc.reverse_account_move_id), {self.acc_a: 6.0, self.acc_b: -6.0})
+        self.assertEqual(doc.account_move_id.line_ids.product_uom_id, self.product.uom_id)
+        self.assertEqual(doc.account_move_id.amount_total, 60.0)
+
     def test_reverse_transfer_from_a_location_without_warehouse(self):
         """The reverse transfer of a document with the destination outside the warehouses uses the
         operation type of the original transfer, not the first internal type found."""
