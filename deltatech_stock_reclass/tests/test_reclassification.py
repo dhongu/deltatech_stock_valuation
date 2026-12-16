@@ -1,6 +1,9 @@
+from psycopg2 import IntegrityError
+
 from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
+from odoo.tools import mute_logger
 
 
 @tagged("post_install", "-at_install")
@@ -248,11 +251,11 @@ class TestStockReclassification(TransactionCase):
             doc.action_validate()
 
     def test_pair_must_differ_and_be_unique(self):
-        with self.assertRaises(Exception):  # noqa: B017 - SQL constraint
+        with mute_logger("odoo.sql_db"), self.assertRaises(IntegrityError):
             self.env["stock.reclassification.rule"].create(
                 {"account_src_id": self.acc_a.id, "account_dest_id": self.acc_a.id}
             )
-        with self.assertRaises(Exception):  # noqa: B017 - SQL constraint
+        with mute_logger("odoo.sql_db"), self.assertRaises(IntegrityError):
             self.env["stock.reclassification.rule"].create(
                 {"account_src_id": self.acc_a.id, "account_dest_id": self.acc_b.id}
             )
