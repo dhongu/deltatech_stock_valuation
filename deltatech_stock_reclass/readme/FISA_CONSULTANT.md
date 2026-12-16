@@ -87,7 +87,7 @@ Perechea sursă–destinație e unică pe companie, iar sursa trebuie să difere
 - **Jurnal**, **Data** și, dacă regula le cere, **Decizie conducere** și **Motiv**;
 - în fila **Produse**: produsul, **Lot/Număr de serie** (obligatoriu pentru produsele urmărite; un număr de serie are cantitatea 1), **Cantitate** și, opțional, **Linie factură furnizor**.
 
-**Linia facturii de furnizor** e opțională: o legați dacă vreți trasabilitate până la factura de achiziție. Cantitatea reclasificată cumulat pe o linie de factură nu poate depăși cantitatea liniei, iar dacă prețul liniei diferă de costul din stoc, documentul lasă un mesaj de avertizare în chatter la validare.
+**Linia facturii de furnizor** e opțională: o legați dacă vreți trasabilitate până la factura de achiziție. Cantitatea reclasificată cumulat pe o linie de factură, din documentele validate și din toate liniile documentului curent, nu poate depăși cantitatea liniei, iar dacă prețul liniei diferă de costul din stoc, documentul lasă un mesaj de avertizare în chatter la validare.
 
 ![Documentul de reclasificare în ciornă: regula 302800 → 371000 și butonul Validează sunt marcate; locația sursă și destinația DC/Stock, jurnalul Evaluarea stocurilor, decizia conducerii completată și fila Produse cu Marfă de reclasificat, cantitate 4,00](../static/description/02_document_ciorna.png)
 
@@ -115,7 +115,7 @@ Deschideți **Notă contabilă** din document: o notă postată, cu referința d
 
 - Reclasificare între conturi de stoc, la cost: **Dr 371 Mărfuri = Cr 3028 Alte materiale consumabile** (în planul `l10n_ro`: 371000 și 302800), 100,00 RON (4 buc. × 25 RON).
 - Dacă mișcarea iese din stoc (locație destinație din afara stocului), valoarea e costul din stoc al mișcării, iar nota rămâne **Dr cont destinație = Cr cont sursă**, pe aceleași linii.
-- Linia de debit poartă produsul și cantitatea, pentru rapoartele pe produs.
+- Ambele linii poartă produsul și cantitatea, pentru rapoartele pe produs: pozitivă pe debit, negativă pe credit.
 - **Data notei** este **Data** documentului, iar costul se ia la momentul validării: data documentului trebuie să fie data validării. Pe un document datat în urmă, nota poartă data aleasă, dar costul curent, nu cel de la acea dată.
 - O linie cu valoare zero nu produce linii în notă; dacă toate liniile sunt la zero, documentul se validează fără notă.
 
@@ -132,6 +132,7 @@ Completați textul deciziei (de exemplu *Decizia administratorului nr. 12/2026*)
 Un document validat se poate inversa cu **Inversează**. Modulul:
 
 - face un **transfer invers** (din locația destinație în cea sursă), cu aceleași produse și serii, pe același **tip de operațiune** ca transferul inițial (nu pe tipul intern al locației destinație, care poate lipsi când destinația e în afara depozitelor); dacă stocul din destinație nu mai e suficient (marfa a fost livrată între timp), inversarea e refuzată;
+- leagă fiecare mișcare inversă de mișcarea directă a aceleiași linii, ca butonul **Retur**: marfa scoasă din stoc revine la costul cu care a ieșit, iar costul mediu sau FIFO al produsului se recalculează cu această valoare, nu cu costul zilei;
 - postează **nota de inversare**, la data zilei, legată de nota inițială;
 - trece documentul în **Inversat** și arată **Transfer invers** și **Nota de inversare**.
 
@@ -201,7 +202,7 @@ Cu modulul `l10n_ro_stock_sheet` (Fișă de magazie și balanță analitică a s
 | *… nu este urmărit: scoateți lotul.* | lot pe un produs neurmărit | ștergeți lotul |
 | *Un număr de serie are cantitatea 1 (…).* | cantitate diferită de 1 pe o linie cu serie | o linie pe fiecare serie |
 | *Stoc insuficient pentru … în …: … disponibil, … necesar.* | locația sursă nu are cantitatea cerută | alegeți altă locație sau reduceți cantitatea; cantitatea rezervată de alte transferuri nu e disponibilă: anulați rezervarea pe transferul respectiv sau reduceți cantitatea |
-| *Cantitatea reclasificată din … depășește cantitatea liniei facturii …* | s-a reclasificat deja cantitatea liniei | reduceți cantitatea sau legați altă linie |
+| *Cantitatea reclasificată din … depășește cantitatea liniei facturii …* | s-a reclasificat deja cantitatea liniei sau liniile documentului o depășesc împreună | reduceți cantitatea sau legați altă linie |
 | *Linia facturii nu corespunde produsului sau nu este postată.* | linia legată e de alt produs sau factura nu e postată | alegeți linia corectă dintr-o factură postată |
 | *O reclasificare validată nu poate fi ștearsă: inversați-o.* | ștergere pe un document validat | folosiți **Inversează** |
 | *Nu există un tip de operațiune internă pentru compania …* | compania nu are niciun tip intern de operațiune | configurați un depozit al companiei |
