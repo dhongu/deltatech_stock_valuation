@@ -8,5 +8,5 @@
     "Transfer and journal entry in one step",
     "History, with a reverse transfer and entry"
   ],
-  "screenshot": {"file": "static/description/en/05_decizie_obligatorie.png", "crop": [0, 0, 740]}
+  "screenshot": {"file": "static/description/en/03_document_validat.png", "crop": [20, 0, 520]}
 }
