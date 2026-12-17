@@ -8,5 +8,5 @@
     "Class 6 credit via intermediary account",
     "Landed cost from the vendor bill"
   ],
-  "screenshot": {"file": "static/description/en/06_transport_bill_button.png", "crop": [0, 0, 808]}
+  "screenshot": {"file": "static/description/en/09_note_intermediary.png", "crop": [0, 0, 520]}
 }
