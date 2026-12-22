@@ -69,11 +69,14 @@ amănuntul nu se calculează. Contul 378 nu se folosește drept cont de evaluare
 - **Operator facturare** — emite facturile de vânzare; vede că factura nu mai conține liniile de cost.
 
 Roluri recomandate pentru testare:
-- Administrator funcțional (Inventar: Administrator, Contabilitate: Contabil) — configurarea din
+- Administrator funcțional (Inventar: Administrator, Contabilitate: Consilier) — configurarea din
   secțiunea 5; câmpul **Clasă de evaluare** de pe produs e vizibil doar utilizatorilor cu drepturi
   contabile;
 - Utilizator operațional (Inventar: Utilizator) — recepția, livrarea, returul;
 - Contabil — verificarea notelor și a facturilor.
+
+Meniul **Copiere reguli pe alte arii** și întregul submeniu **Configurare determinare cont** sunt
+vizibile doar rolului Contabilitate: Consilier.
 
 ## 4. Conturi și date implicate
 
@@ -163,6 +166,20 @@ Date minime pentru demo:
    folosește. Exemplu: modificatorul „[INT] Transferuri interne" pe tipul de operațiune de transfer
    intern, cu o regulă proprie.
 5. **Completați clasa pe produse:** pe produs, tabul **Contabilitate**, grupul **Clasă de evaluare**.
+   Un produs stocabil cu evaluare automată și **fără** clasă (nici pe produs, nici pe categorie
+   sau pe categoriile părinte), într-o companie care are reguli OBYC, nu primește note de stoc de la OBYC; în configurația RO
+   obișnuită, în care locațiile nu au cont de evaluare, nici nucleul Odoo nu generează note (de
+   verificat pe o bază cu locații care au cont de evaluare). La recepție, livrare, inventar sau
+   transfer se postează doar factura (debitele merg pe 302400, 381000, 303100 sau 302800, după
+   categorie), iar ieșirile nu se înregistrează. În inventarul
+   permanent (OMFP 1802/2014, pct. 290) fiecare intrare și ieșire de stoc trebuie înregistrată, deci
+   categoriile cu conturi 30x au nevoie de clasă și de reguli (cheile Recepție, Consum, Plus și Minus
+   la inventar). Din versiunea 19.0.1.0.26 formularul produsului **avertizează** (nu blochează) când
+   lipsește clasa, în momentul în care modificați bifa **Stocabil**, categoria sau clasa, în compania
+   curentă; pe produsele existente, deschise fără modificări, avertismentul nu apare: căutați-le
+   în lista de produse după **Clasă de evaluare** (grupare sau filtru). Consumul de materiale făcut prin locația de inventar se înregistrează ca lipsă la
+   inventar (cheia **Ajustare inventar minus**), nu ca consum: fiscal, lipsa și consumul se tratează
+   diferit.
 6. **Creați matricea de reguli:** *Inventar → Configurare → Configurare determinare cont →
    Determinare cont produs*. Pentru fiecare combinație folosită (cheie, clasă, arie, modificator)
    completați conturile după convenția din secțiunea 4. Pentru serviciile și consumabilele dintr-o
@@ -170,7 +187,18 @@ Date minime pentru demo:
    de la furnizor** cu **Arie de evaluare** goală (de exemplu 704 în Cont destinație, 628 în Cont
    sursă), cu același **Modificator de cont** ca regulile cu arie (de regulă gol, pe facturi nu se
    folosește modificator); o regulă fără arie cu alt modificator nu se aplică. Fără ele, factura
-   folosește contul de venit/cheltuială al produsului sau al categoriei. Exemplu pentru **mărfuri**:
+   folosește contul de venit/cheltuială al produsului sau al categoriei.
+
+   **Arie nouă sau depozit fără arie proprie:** o marfă primită într-un depozit fără regulile ariei
+   respective (de exemplu aria implicită a companiei) oprește mișcarea cu eroarea „No account
+   determination rule found" pentru fiecare cheie. Nu creați regulile una câte una: *Inventar →
+   Configurare → Configurare determinare cont → Copiere reguli pe alte arii* (versiunea 19.0.1.0.26).
+   Alegeți clasa, aria sursă (deja configurată) și ariile țintă; câmpul **Previzualizare** arată ce
+   se creează. Se copiază doar regulile care lipsesc (rularea repetată nu dublează nimic), cu
+   conturile ariei sursă: verificați-le pentru aria țintă. Se copiază toate regulile clasei din aria
+   sursă; cheile care lipsesc și din sursă (de exemplu livrarea directă) se creează manual.
+
+   Exemplu pentru **mărfuri**:
 
    | Cheie de tranzacție | Cont sursă | Cont destinație | Cont de evaluare | Nota rezultată |
    |---|---|---|---|---|
@@ -309,6 +337,29 @@ folosite pentru produsele stocabile cu clasă de evaluare: contează doar matric
 serviciile și consumabilele fără arie și fără regulă fără arie (Pasul 9b).
 
 ![Produs cu clasă de evaluare](screenshots/05_product_valuation_class.png)
+
+### Pasul 5b — Avertismentul „Clasă de evaluare lipsă” (OBYC-015)
+
+*Inventar → Produse → Produse* → deschideți un produs stocabil, cu evaluare automată în categorie,
+fără clasă de evaluare (nici pe produs, nici pe categorie sau pe categoriile părinte). La
+modificarea bifei **Stocabil**, a categoriei sau a clasei apare avertismentul **Clasă de evaluare
+lipsă**: produsul nu va genera note de stoc OBYC. Avertismentul nu blochează salvarea și apare
+numai dacă compania are reguli OBYC. Pe produsele existente, deschise fără modificări, nu apare:
+căutați-le în lista de produse după **Clasă de evaluare** și completați clasa pe categorie sau pe
+produs.
+
+![Avertisment clasă de evaluare lipsă](screenshots/05b_missing_valuation_class_warning.png)
+
+### Pasul 5c — Copierea regulilor pe alte arii (OBYC-015)
+
+*Inventar → Configurare → Configurare determinare cont → Copiere reguli pe alte arii* (vizibil
+utilizatorilor cu rolul Contabilitate: Consilier). Completați **Clasă de evaluare**, **Arie de
+evaluare sursă** (aria deja configurată) și **Arii de evaluare țintă**. Câmpul **Previzualizare**
+listează regulile care se vor crea, sau „Nimic de creat: toate regulile există deja.". Butonul
+**Copiază regulile** creează regulile lipsă cu conturile ariei sursă și deschide lista lor.
+Verificați conturile pentru fiecare arie țintă.
+
+![Copiere reguli pe alte arii](screenshots/05c_copy_rules_wizard.png)
 
 ### Pasul 6 — Recepția de la furnizor și nota ei
 
@@ -660,6 +711,11 @@ Observații:
 ## 8. Verificări pentru consultant
 
 - [ ] produsul are **Clasă de evaluare** (tabul Contabilitate) și categorie cu evaluare în timp real
+- [ ] nicio categorie stocabilă cu evaluare în timp real (inclusiv cele cu conturi 30x) nu rămâne fără clasă: produsele fără clasă nu primesc note de stoc, doar factura se postează (OBYC-015)
+- [ ] la modificarea unui produs stocabil fără clasă, formularul arată avertismentul **Clasă de evaluare lipsă** (Pasul 5b)
+- [ ] fiecare arie din care se mișcă marfă are regulile clasei (copiate cu *Copiere reguli pe alte arii*)
+- [ ] mai multe transferuri validate împreună, cu parteneri diferiți, pe aria cu jurnal propriu: o notă de stoc per partener, cu partenerul respectiv; contactele aceluiași partener comercial au o singură notă
+- [ ] companie secundară: clasa produsului se citește în compania liniei facturii, nu în cea selectată în interfață
 - [ ] compania are **Folosește zonă de evaluare** bifat și o arie de evaluare; aria are **Jurnal de stoc**, dacă se dorește jurnal separat
 - [ ] există regulă pentru fiecare combinație cheie + clasă + arie + modificator folosită (inclusiv tipurile de operațiune cu modificator)
 - [ ] conturile regulilor respectă convenția: Cont sursă completat → Dr evaluare / Cr sursă; Cont sursă gol → Dr destinație / Cr evaluare
@@ -687,6 +743,25 @@ Observații:
 - [ ] nota de credit (client sau furnizor) este pe același cont ca factura, în roșu cu storno activ
 - [ ] la compania cu arii, serviciile și consumabilele cu clasă din categorie, pe factura fără arie, iau contul regulii fără arie sau, în lipsa ei, contul de venit/cheltuială de pe produs ori categorie (de exemplu 704 / 628), nu contul implicit al jurnalului
 
+### Remedieri fără ecran nou
+
+Aceste două remedieri nu schimbă niciun ecran, deci nu au pas și nici captură; se verifică după descriere.
+
+**Validarea în lot a mai multor transferuri (OBYC-012).**
+
+*Inventar → Operații → Transferuri* → selectați două recepții ale aceleiași companii, de la
+furnizori diferiți, din aceeași arie cu **Jurnal de stoc** propriu → **Validează**. Fiecare
+furnizor primește nota lui (Dr 371 / Cr 408, cu partenerul pe notă), pe jurnalul ariei. Contactele
+aceluiași partener comercial au o singură notă. Înainte de 19.0.1.0.26 notele se uneau, iar
+validarea putea fi oprită de o eroare de partener.
+
+**Factura unei companii secundare (OBYC-011).**
+
+Utilizator cu acces în două companii, cu compania A selectată în interfață: factura din compania B,
+cu un produs care are clasa X în A și Y în B. Contul liniei se alege după regula clasei Y din B
+(compania liniei), nu după clasa X din compania selectată. Apare doar în multi-companie, nu are
+ecran nou.
+
 ## 9. Mesaje de eroare frecvente
 
 | Mesaj | Cauză | Remediere |
@@ -696,6 +771,8 @@ Observații:
 | „Zona de evaluare nu este definită" | compania folosește arii de evaluare, dar nici compania, nici depozitul, nici locația nu au arie; pe facturi, mesajul apare doar la produsele stocabile (serviciile și consumabilele se confirmă fără arie, Pasul 9b) | completați aria pe companie, depozit sau locație |
 | „Locațiile sursă și destinație trebuie să aibă aceeași zonă de evaluare pentru mișcările interne." | transfer intern între locații din arii diferite | folosiți un transfer prin tranzit (chei **Ieșire / Intrare transfer intern**, exemplul din secțiunea 5) |
 | „Setați contul de avans al companiei … (419) pentru a crea facturi de avans." | firmă din România fără cont de avans, comandă cu produse cu clasă | **Mergi la configurare** → completați **Cont plată în avans** cu 419 (secțiunea 5, punctul 9) |
+| „Aria de evaluare sursă nu are reguli pentru această clasă de evaluare." | la **Copiază regulile**, aria sursă aleasă nu are nicio regulă pentru clasa aleasă | alegeți aria în care clasa este deja configurată (Pasul 5c) |
+| „Nimic de creat: toate regulile există deja." (în **Previzualizare**) | ariile țintă au deja toate regulile aflate în aria sursă | nu e eroare; nu mai este nimic de copiat |
 | „Cheia de tranzacție nu este definită. Setați-o în context." | un flux standard cere conturile unui produs cu clasă de evaluare fără să treacă prin OBYC | semnalați fluxul echipei de dezvoltare; temporar, procesați produsul fără clasă |
 
 **Limitări cunoscute** (detaliate în `readme/bugs.md`; nu sunt funcționalități):
@@ -767,6 +844,7 @@ Observații:
   în limba utilizatorului. Nu sunt defecte: storno-ul aplicat și liniilor standard ale produselor
   fără clasă (retururile se înregistrează în roșu la toate produsele firmelor cu storno) și costul
   de achiziție pe marfă parțial livrată (comportamentul nucleului `stock_landed_costs`, Pasul 10).
+- **OBYC-011, OBYC-012, OBYC-015 — reparate în 19.0.1.0.26:** clasa liniei de factură se citește în compania liniei; notele de stoc validate în lot se grupează pe partener contabil; produsul stocabil fără clasă este semnalat la editare, iar regulile unei clase se copiază pe alte arii cu *Copiere reguli pe alte arii* (secțiunea 5, pasul 6).
 - **OBYC-008 — reparat în 19.0.1.0.25:** asistentul de factură de avans din comanda de vânzare
   (procent sau sumă fixă) funcționează și pentru produsele cu clasă de evaluare. Avansul se
   înregistrează pe contul de avans al firmei, din setările aplicației Contabilitate, iar factura finală îl
@@ -806,8 +884,11 @@ produs de pe factura de vânzare și de pe cea de furnizor, apoi capturează ecr
 | `03_valuation_class_list.png` | lista claselor de evaluare |
 | `04_valuation_area_journal.png` | aria de evaluare cu Jurnal de stoc propriu |
 | `05_product_valuation_class.png` | produsul cu Clasă de evaluare (tab Contabilitate) |
+| `05b_missing_valuation_class_warning.png` | avertismentul „Clasă de evaluare lipsă” la produsul stocabil fără clasă (OBYC-015) |
+| `05c_copy_rules_wizard.png` | asistentul „Copiere reguli pe alte arii”, cu previzualizarea regulilor lipsă (OBYC-015) |
 | `06_stock_move_obyc_entry.png` | nota recepției: Dr 371 / Cr 408, pe jurnalul ariei |
 | `11_vendor_bill_408.png` | factura de furnizor: Dr 408 + 4426 / Cr 401, linia de produs pe 408 (OBYC-001) |
+| `11b_vendor_bill_price_difference.png` | factura de furnizor cu diferență de preț: liniile de corecție Dr 371 / Cr 408 (OBYC-014) |
 | `07_storno_return.png` | returul la furnizor cu storno: Dr 371 −500 / Cr 408 −500 |
 | `08_delivery_cogs_entry.png` | nota livrării: Dr 607 / Cr 371 (costul la livrare) |
 | `08b_transit_out_entry.png` | nota de ieșire prin tranzit: Dr 371.09 / Cr 371.00, 400,00 lei (4 buc.), pe aria care predă |

@@ -4,7 +4,7 @@
 
 {
     "name": "OBYC - Account Determination",
-    "version": "19.0.1.0.25",
+    "version": "19.0.1.0.26",
     "summary": "Implementare OBYC-style account mapping pentru tranzacții de stoc",
     "category": "Valuation/Valuation",
     "author": "Terrabit, Dorin Hongu",
@@ -20,6 +20,7 @@
         "views/product_account_determination_views.xml",
         "views/account_modifier_views.xml",
         "views/menu_views.xml",
+        "views/product_account_determination_copy_views.xml",
     ],
     "depends": [
         "stock",

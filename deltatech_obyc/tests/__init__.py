@@ -13,3 +13,6 @@ from . import test_area_price
 from . import test_config_access
 from . import test_obyc_price_difference
 from . import test_sale_down_payment
+from . import test_invoice_class_company
+from . import test_batch_partner_grouping
+from . import test_rules_copy_and_warning

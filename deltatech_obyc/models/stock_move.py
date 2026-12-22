@@ -443,13 +443,15 @@ class StockMove(models.Model):
         for move in self:
             journal = move._get_obyc_stock_journal()
             if journal:
-                by_journal.setdefault(journal, self.browse())
-                by_journal[journal] |= move
+                # ca în nucleu: o notă per companie și partener contabil (OBYC-012)
+                key = (journal, move.company_id, move._get_partner_id_for_valuation_lines())
+                by_journal.setdefault(key, self.browse())
+                by_journal[key] |= move
             else:
                 default_moves |= move
         if default_moves:
             result |= super(StockMove, default_moves)._create_account_move()
-        for journal, moves in by_journal.items():
+        for (journal, _company, _partner_id), moves in by_journal.items():
             result |= moves._create_account_move_with_journal(journal)
         return result
 
