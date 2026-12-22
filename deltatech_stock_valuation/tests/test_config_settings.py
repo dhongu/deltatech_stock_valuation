@@ -8,6 +8,7 @@ from odoo.tests import tagged
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
 from ..models.product_valuation import (
+    _PARAM_COMPANY,
     _PARAM_LAST_RUN,
     _PARAM_LAST_STEP,
     _PARAM_NOTIFY_UID,
@@ -66,6 +67,26 @@ class TestConfigSettings(AccountTestInvoicingCommon):
 
         self.assertEqual(self.ICP.get_param(_PARAM_STEP), "1")
         self.assertEqual(self.ICP.get_param(_PARAM_STEP5_LAST_PID), "0")
+
+    def test_reset_refresh_step_refused_while_cron_active(self):
+        """SV-011: resetul e refuzat cât timp ciclul de fundal rulează; starea rămâne neschimbată."""
+        cron = self.env.ref("deltatech_stock_valuation.ir_cron_auto_refresh_valuation")
+        self.ICP.set_param(_PARAM_STEP, "4")
+        self.ICP.set_param(_PARAM_STEP5_LAST_PID, "123")
+        self.ICP.set_param(_PARAM_COMPANY, str(self.env.company.id))
+        cron.sudo().active = True
+        with self.assertRaises(UserError):
+            self._new_settings().reset_refresh_valuation_step()
+        self.assertEqual(self.ICP.get_param(_PARAM_STEP), "4")
+        self.assertEqual(self.ICP.get_param(_PARAM_STEP5_LAST_PID), "123")
+        self.assertEqual(self.ICP.get_param(_PARAM_COMPANY), str(self.env.company.id))
+        self.assertTrue(cron.active)
+
+        # după Stop, resetul e permis
+        self._new_settings().stop_auto_refresh()
+        self._new_settings().reset_refresh_valuation_step()
+        self.assertEqual(self.ICP.get_param(_PARAM_STEP), "1")
+        self.assertFalse(self.ICP.get_param(_PARAM_COMPANY))
 
     def test_reset_refresh_step_requires_system(self):
         """Resetarea pasului trebuie restricționată la administratorul de sistem."""

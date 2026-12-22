@@ -1,3 +1,7 @@
+## 19.0.0.0.15 (2026-12-22)
+
+- Fix (SV-011): **Reset** of the refresh progress is refused while the background recompute is running, so an active run keeps its company and step. Press **Stop Background Refresh** first, then reset (the reset has no button in the settings; it is called through RPC).
+
 ## 19.0.0.0.14 (2026-10-16)
 
 - Valuation and valuation history rows are filtered by the user's allowed companies.
