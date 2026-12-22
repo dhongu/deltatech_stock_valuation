@@ -357,3 +357,52 @@ msgid ""
 "Set the down payment account of the company %(company)s (419) to create down "
 "payment invoices."
 msgstr "Setați contul de avans al companiei %(company)s (419) pentru a crea facturi de avans."
+
+#. module: deltatech_obyc
+#. odoo-python
+#: code:addons/deltatech_obyc/models/product_template.py:0
+msgid "Valuation class missing"
+msgstr "Clasă de evaluare lipsă"
+
+#. module: deltatech_obyc
+#. odoo-python
+#: code:addons/deltatech_obyc/models/product_template.py:0
+msgid "This storable product has automated valuation but no valuation class, neither on the product nor on its category (or parent categories). Company %(company)s uses account determination (OBYC), so its stock moves will not generate stock journal entries. Set a valuation class."
+msgstr "Acest produs stocabil are evaluare automată, dar nu are clasă de evaluare, nici pe produs, nici pe categorie (sau pe categoriile părinte). Compania %(company)s folosește determinarea conturilor (OBYC), deci mișcările lui de stoc nu vor genera note contabile de stoc. Setați o clasă de evaluare."
+
+#. module: deltatech_obyc
+#. odoo-python
+#: code:addons/deltatech_obyc/wizard/product_account_determination_copy.py:0
+msgid "Nothing to create: all rules already exist."
+msgstr "Nimic de creat: toate regulile există deja."
+
+#. module: deltatech_obyc
+#. odoo-python
+#: code:addons/deltatech_obyc/wizard/product_account_determination_copy.py:0
+msgid "The source valuation area has no rules for this valuation class."
+msgstr "Aria de evaluare sursă nu are reguli pentru această clasă de evaluare."
+
+#. module: deltatech_obyc
+msgid "Copy rules to other areas"
+msgstr "Copiere reguli pe alte arii"
+
+#. module: deltatech_obyc
+msgid "Copy rules"
+msgstr "Copiază regulile"
+
+#. module: deltatech_obyc
+msgid "Copy account determination rules to other valuation areas"
+msgstr "Copiere reguli de determinare cont pe alte arii de evaluare"
+
+#. module: deltatech_obyc
+msgid "Source Valuation Area"
+msgstr "Arie de evaluare sursă"
+
+#. module: deltatech_obyc
+msgid "Target Valuation Areas"
+msgstr "Arii de evaluare țintă"
+
+#. module: deltatech_obyc
+#: model:ir.model.fields,field_description:deltatech_obyc.field_product_account_determination_copy__preview
+msgid "Preview"
+msgstr "Previzualizare"

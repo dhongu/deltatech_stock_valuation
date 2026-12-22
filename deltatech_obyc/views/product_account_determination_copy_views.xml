@@ -1,0 +1,37 @@
+<odoo>
+    <record id="view_product_account_determination_copy_form" model="ir.ui.view">
+        <field name="name">product.account.determination.copy.form</field>
+        <field name="model">product.account.determination.copy</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="company_id" groups="base.group_multi_company" />
+                    <field name="valuation_class_id" />
+                    <field name="source_area_id" />
+                    <field name="target_area_ids" widget="many2many_tags" />
+                    <field name="preview" readonly="1" />
+                </group>
+                <footer>
+                    <button name="action_copy" string="Copy rules" type="object" class="btn-primary" />
+                    <button string="Cancel" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_product_account_determination_copy" model="ir.actions.act_window">
+        <field name="name">Copy rules to other areas</field>
+        <field name="res_model">product.account.determination.copy</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem
+        id="menu_product_account_determination_copy"
+        name="Copy rules to other areas"
+        action="action_product_account_determination_copy"
+        parent="menu_obyc_config"
+        sequence="45"
+        groups="account.group_account_manager"
+    />
+</odoo>

@@ -1,7 +1,7 @@
 # © 2025 Deltatech
 # See README.rst file on addons root folder for license details
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 
@@ -55,3 +55,28 @@ class ProductTemplate(models.Model):
                     raise UserError(self.env._("No account found for the given valuation class and transaction key."))
 
         return res
+
+    @api.onchange("is_storable", "categ_id", "valuation_class_id")
+    def _onchange_obyc_missing_valuation_class(self):
+        """OBYC-015: un produs stocabil cu evaluare automată și fără clasă de evaluare, într-o
+        companie care folosește OBYC, nu primește note de stoc; doar avertisment, nu eroare."""
+        self.ensure_one()
+        company = self.env.company
+        if not (self.is_storable and not self._get_valuation_class()):
+            return None
+        if self.with_company(company).valuation != "real_time":
+            return None
+        if not self.env["product.account.determination"].search_count([("company_id", "=", company.id)], limit=1):
+            return None
+        return {
+            "warning": {
+                "title": self.env._("Valuation class missing"),
+                "message": self.env._(
+                    "This storable product has automated valuation but no valuation class, "
+                    "neither on the product nor on its category (or parent categories). "
+                    "Company %(company)s uses account determination (OBYC), so its stock moves "
+                    "will not generate stock journal entries. Set a valuation class.",
+                    company=company.name,
+                ),
+            }
+        }

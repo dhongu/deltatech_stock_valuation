@@ -348,3 +348,52 @@ msgid ""
 "Set the down payment account of the company %(company)s (419) to create down "
 "payment invoices."
 msgstr ""
+
+#. module: deltatech_obyc
+#. odoo-python
+#: code:addons/deltatech_obyc/models/product_template.py:0
+msgid "Valuation class missing"
+msgstr ""
+
+#. module: deltatech_obyc
+#. odoo-python
+#: code:addons/deltatech_obyc/models/product_template.py:0
+msgid "This storable product has automated valuation but no valuation class, neither on the product nor on its category (or parent categories). Company %(company)s uses account determination (OBYC), so its stock moves will not generate stock journal entries. Set a valuation class."
+msgstr ""
+
+#. module: deltatech_obyc
+#. odoo-python
+#: code:addons/deltatech_obyc/wizard/product_account_determination_copy.py:0
+msgid "Nothing to create: all rules already exist."
+msgstr ""
+
+#. module: deltatech_obyc
+#. odoo-python
+#: code:addons/deltatech_obyc/wizard/product_account_determination_copy.py:0
+msgid "The source valuation area has no rules for this valuation class."
+msgstr ""
+
+#. module: deltatech_obyc
+msgid "Copy rules to other areas"
+msgstr ""
+
+#. module: deltatech_obyc
+msgid "Copy rules"
+msgstr ""
+
+#. module: deltatech_obyc
+msgid "Copy account determination rules to other valuation areas"
+msgstr ""
+
+#. module: deltatech_obyc
+msgid "Source Valuation Area"
+msgstr ""
+
+#. module: deltatech_obyc
+msgid "Target Valuation Areas"
+msgstr ""
+
+#. module: deltatech_obyc
+#: model:ir.model.fields,field_description:deltatech_obyc.field_product_account_determination_copy__preview
+msgid "Preview"
+msgstr ""

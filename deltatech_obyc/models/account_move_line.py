@@ -35,6 +35,9 @@ class AccountMoveLine(models.Model):
 
         product_lines = self.filtered(lambda line: line.display_type == "product" and line.move_id.is_invoice(True))
         for line in product_lines:
+            # clasa produsului/categoriei e `company_dependent`: se citește în compania liniei,
+            # nu în cea curentă (OBYC-011)
+            line = line.with_company(line.company_id)
             if not line.product_id._get_valuation_class():
                 continue
 

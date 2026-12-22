@@ -69,7 +69,7 @@ amănuntul nu se calculează. Contul 378 nu se folosește drept cont de evaluare
 - **Operator facturare** — emite facturile de vânzare; vede că factura nu mai conține liniile de cost.
 
 Roluri recomandate pentru testare:
-- Administrator funcțional (Inventar: Administrator, Contabilitate: Contabil) — configurarea din
+- Administrator funcțional (Inventar: Administrator, Contabilitate: Consilier) — configurarea din
   secțiunea 5; câmpul **Clasă de evaluare** de pe produs e vizibil doar utilizatorilor cu drepturi
   contabile;
 - Utilizator operațional (Inventar: Utilizator) — recepția, livrarea, returul;
@@ -163,6 +163,20 @@ Date minime pentru demo:
    folosește. Exemplu: modificatorul „[INT] Transferuri interne" pe tipul de operațiune de transfer
    intern, cu o regulă proprie.
 5. **Completați clasa pe produse:** pe produs, tabul **Contabilitate**, grupul **Clasă de evaluare**.
+   Un produs stocabil cu evaluare automată și **fără** clasă (nici pe produs, nici pe categorie
+   sau pe categoriile părinte), într-o companie care are reguli OBYC, nu primește note de stoc de la OBYC; în configurația RO
+   obișnuită, în care locațiile nu au cont de evaluare, nici nucleul Odoo nu generează note (de
+   verificat pe o bază cu locații care au cont de evaluare). La recepție, livrare, inventar sau
+   transfer se postează doar factura (debitele merg pe 302400, 381000, 303100 sau 302800, după
+   categorie), iar ieșirile nu se înregistrează. În inventarul
+   permanent (OMFP 1802/2014, pct. 290) fiecare intrare și ieșire de stoc trebuie înregistrată, deci
+   categoriile cu conturi 30x au nevoie de clasă și de reguli (cheile Recepție, Consum, Plus și Minus
+   la inventar). Din versiunea 19.0.1.0.26 formularul produsului **avertizează** (nu blochează) când
+   lipsește clasa, în momentul în care modificați bifa **Stocabil**, categoria sau clasa, în compania
+   curentă; pe produsele existente, deschise fără modificări, avertismentul nu apare: căutați-le
+   în lista de produse după **Clasă de evaluare** (grupare sau filtru). Consumul de materiale făcut prin locația de inventar se înregistrează ca lipsă la
+   inventar (cheia **Ajustare inventar minus**), nu ca consum: fiscal, lipsa și consumul se tratează
+   diferit.
 6. **Creați matricea de reguli:** *Inventar → Configurare → Configurare determinare cont →
    Determinare cont produs*. Pentru fiecare combinație folosită (cheie, clasă, arie, modificator)
    completați conturile după convenția din secțiunea 4. Pentru serviciile și consumabilele dintr-o
@@ -170,7 +184,18 @@ Date minime pentru demo:
    de la furnizor** cu **Arie de evaluare** goală (de exemplu 704 în Cont destinație, 628 în Cont
    sursă), cu același **Modificator de cont** ca regulile cu arie (de regulă gol, pe facturi nu se
    folosește modificator); o regulă fără arie cu alt modificator nu se aplică. Fără ele, factura
-   folosește contul de venit/cheltuială al produsului sau al categoriei. Exemplu pentru **mărfuri**:
+   folosește contul de venit/cheltuială al produsului sau al categoriei.
+
+   **Arie nouă sau depozit fără arie proprie:** o marfă primită într-un depozit fără regulile ariei
+   respective (de exemplu aria implicită a companiei) oprește mișcarea cu eroarea „No account
+   determination rule found" pentru fiecare cheie. Nu creați regulile una câte una: *Inventar →
+   Configurare → Configurare determinare cont → Copiere reguli pe alte arii* (versiunea 19.0.1.0.26).
+   Alegeți clasa, aria sursă (deja configurată) și ariile țintă; câmpul **Previzualizare** arată ce
+   se creează. Se copiază doar regulile care lipsesc (rularea repetată nu dublează nimic), cu
+   conturile ariei sursă: verificați-le pentru aria țintă. Se copiază toate regulile clasei din aria
+   sursă; cheile care lipsesc și din sursă (de exemplu livrarea directă) se creează manual.
+
+   Exemplu pentru **mărfuri**:
 
    | Cheie de tranzacție | Cont sursă | Cont destinație | Cont de evaluare | Nota rezultată |
    |---|---|---|---|---|
@@ -660,6 +685,10 @@ Observații:
 ## 8. Verificări pentru consultant
 
 - [ ] produsul are **Clasă de evaluare** (tabul Contabilitate) și categorie cu evaluare în timp real
+- [ ] nicio categorie stocabilă cu evaluare în timp real (inclusiv cele cu conturi 30x) nu rămâne fără clasă: produsele fără clasă nu primesc note de stoc, doar factura se postează (OBYC-015)
+- [ ] fiecare arie din care se mișcă marfă are regulile clasei (copiate cu *Copiere reguli pe alte arii*)
+- [ ] mai multe transferuri validate împreună, cu parteneri diferiți, pe aria cu jurnal propriu: o notă de stoc per partener, cu partenerul respectiv; contactele aceluiași partener comercial au o singură notă
+- [ ] companie secundară: clasa produsului se citește în compania liniei facturii, nu în cea selectată în interfață
 - [ ] compania are **Folosește zonă de evaluare** bifat și o arie de evaluare; aria are **Jurnal de stoc**, dacă se dorește jurnal separat
 - [ ] există regulă pentru fiecare combinație cheie + clasă + arie + modificator folosită (inclusiv tipurile de operațiune cu modificator)
 - [ ] conturile regulilor respectă convenția: Cont sursă completat → Dr evaluare / Cr sursă; Cont sursă gol → Dr destinație / Cr evaluare
@@ -767,6 +796,7 @@ Observații:
   în limba utilizatorului. Nu sunt defecte: storno-ul aplicat și liniilor standard ale produselor
   fără clasă (retururile se înregistrează în roșu la toate produsele firmelor cu storno) și costul
   de achiziție pe marfă parțial livrată (comportamentul nucleului `stock_landed_costs`, Pasul 10).
+- **OBYC-011, OBYC-012, OBYC-015 — reparate în 19.0.1.0.26:** clasa liniei de factură se citește în compania liniei; notele de stoc validate în lot se grupează pe partener contabil; produsul stocabil fără clasă este semnalat la editare, iar regulile unei clase se copiază pe alte arii cu *Copiere reguli pe alte arii* (secțiunea 5, pasul 6).
 - **OBYC-008 — reparat în 19.0.1.0.25:** asistentul de factură de avans din comanda de vânzare
   (procent sau sumă fixă) funcționează și pentru produsele cu clasă de evaluare. Avansul se
   înregistrează pe contul de avans al firmei, din setările aplicației Contabilitate, iar factura finală îl
