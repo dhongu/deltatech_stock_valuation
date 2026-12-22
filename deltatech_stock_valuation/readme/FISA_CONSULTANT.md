@@ -395,8 +395,13 @@ personalizată (`reset_refresh_valuation_step`). Este refuzată cât timp recalc
 (cronul e activ): ciclul își păstrează compania și pasul. Pentru a reseta, opriți întâi ciclul cu
 **Stop Background Refresh**.
 
+Ecranul de pornire este secțiunea **Evaluare** din setări, cu butonul **Recompute All (Background)**
+evidențiat:
+
+![Setări Inventar — butonul Recompute All (Background)](screenshots/03_setari_refresh.png)
+
 Starea **Running…** și notificările depind de acțiunea planificată pornită în fundal, așa că nu au
-captură proprie; ecranul de pornire este captura 03.
+captură proprie.
 
 ### Pasul 8 — Vedeți evaluarea pe produs
 
