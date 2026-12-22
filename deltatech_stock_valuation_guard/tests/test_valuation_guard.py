@@ -135,6 +135,8 @@ class TestValuationGuard(TransactionCase):
             }
         )
         lot = self.env["stock.lot"].create({"name": "GL1", "product_id": product.id, "standard_price": lot_cost})
+        # on creation a lot without cost takes the cost of the product: clear it afterwards
+        lot.with_context(disable_auto_revaluation=True).standard_price = lot_cost
         self.env["stock.quant"]._update_available_quantity(product, self.stock, 5.0, lot_id=lot)
         self.product = product
         self.company.valuation_guard_zero_cost = True
