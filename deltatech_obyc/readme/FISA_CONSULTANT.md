@@ -75,6 +75,9 @@ Roluri recomandate pentru testare:
 - Utilizator operațional (Inventar: Utilizator) — recepția, livrarea, returul;
 - Contabil — verificarea notelor și a facturilor.
 
+Meniul **Copiere reguli pe alte arii** și întregul submeniu **Configurare determinare cont** sunt
+vizibile doar rolului Contabilitate: Consilier.
+
 ## 4. Conturi și date implicate
 
 Conturi folosite în exemplele din fișă (planul de conturi RO):
@@ -334,6 +337,25 @@ folosite pentru produsele stocabile cu clasă de evaluare: contează doar matric
 serviciile și consumabilele fără arie și fără regulă fără arie (Pasul 9b).
 
 ![Produs cu clasă de evaluare](screenshots/05_product_valuation_class.png)
+
+### Pasul 5b — Avertismentul „Clasă de evaluare lipsă” (OBYC-015)
+
+*Inventar → Produse → Produse* → deschideți un produs stocabil, cu evaluare automată în categorie,
+fără clasă de evaluare (nici pe produs, nici pe categorie sau pe categoriile părinte). La
+modificarea bifei **Stocabil**, a categoriei sau a clasei apare avertismentul **Clasă de evaluare
+lipsă**: produsul nu va genera note de stoc OBYC. Avertismentul nu blochează salvarea și apare
+numai dacă compania are reguli OBYC. Pe produsele existente, deschise fără modificări, nu apare:
+căutați-le în lista de produse după **Clasă de evaluare** și completați clasa pe categorie sau pe
+produs. Nu are captură în această ediție a fișei.
+
+### Pasul 5c — Copierea regulilor pe alte arii (OBYC-015)
+
+*Inventar → Configurare → Configurare determinare cont → Copiere reguli pe alte arii* (vizibil
+utilizatorilor cu rolul Contabilitate: Consilier). Completați **Clasă de evaluare**, **Arie de
+evaluare sursă** (aria deja configurată) și **Arii de evaluare țintă**. Câmpul **Previzualizare**
+listează regulile care se vor crea, sau „Nimic de creat: toate regulile există deja.". Butonul
+**Copiază regulile** creează regulile lipsă cu conturile ariei sursă și deschide lista lor.
+Verificați conturile pentru fiecare arie țintă. Nu are captură în această ediție a fișei.
 
 ### Pasul 6 — Recepția de la furnizor și nota ei
 
@@ -686,6 +708,7 @@ Observații:
 
 - [ ] produsul are **Clasă de evaluare** (tabul Contabilitate) și categorie cu evaluare în timp real
 - [ ] nicio categorie stocabilă cu evaluare în timp real (inclusiv cele cu conturi 30x) nu rămâne fără clasă: produsele fără clasă nu primesc note de stoc, doar factura se postează (OBYC-015)
+- [ ] la modificarea unui produs stocabil fără clasă, formularul arată avertismentul **Clasă de evaluare lipsă** (Pasul 5b)
 - [ ] fiecare arie din care se mișcă marfă are regulile clasei (copiate cu *Copiere reguli pe alte arii*)
 - [ ] mai multe transferuri validate împreună, cu parteneri diferiți, pe aria cu jurnal propriu: o notă de stoc per partener, cu partenerul respectiv; contactele aceluiași partener comercial au o singură notă
 - [ ] companie secundară: clasa produsului se citește în compania liniei facturii, nu în cea selectată în interfață
@@ -725,6 +748,8 @@ Observații:
 | „Zona de evaluare nu este definită" | compania folosește arii de evaluare, dar nici compania, nici depozitul, nici locația nu au arie; pe facturi, mesajul apare doar la produsele stocabile (serviciile și consumabilele se confirmă fără arie, Pasul 9b) | completați aria pe companie, depozit sau locație |
 | „Locațiile sursă și destinație trebuie să aibă aceeași zonă de evaluare pentru mișcările interne." | transfer intern între locații din arii diferite | folosiți un transfer prin tranzit (chei **Ieșire / Intrare transfer intern**, exemplul din secțiunea 5) |
 | „Setați contul de avans al companiei … (419) pentru a crea facturi de avans." | firmă din România fără cont de avans, comandă cu produse cu clasă | **Mergi la configurare** → completați **Cont plată în avans** cu 419 (secțiunea 5, punctul 9) |
+| „Aria de evaluare sursă nu are reguli pentru această clasă de evaluare." | la **Copiază regulile**, aria sursă aleasă nu are nicio regulă pentru clasa aleasă | alegeți aria în care clasa este deja configurată (Pasul 5c) |
+| „Nimic de creat: toate regulile există deja." (în **Previzualizare**) | ariile țintă au deja toate regulile aflate în aria sursă | nu e eroare; nu mai este nimic de copiat |
 | „Cheia de tranzacție nu este definită. Setați-o în context." | un flux standard cere conturile unui produs cu clasă de evaluare fără să treacă prin OBYC | semnalați fluxul echipei de dezvoltare; temporar, procesați produsul fără clasă |
 
 **Limitări cunoscute** (detaliate în `readme/bugs.md`; nu sunt funcționalități):
