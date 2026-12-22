@@ -1,3 +1,10 @@
+## 19.0.1.0.5 (2026-12-22)
+
+- The zero-cost check of outgoing moves compares the unit cost at its own precision (6 decimals
+  at least), no longer at the currency rounding: a cost of 0.001 is no longer treated as zero.
+- For lot-valued products the check uses the cost of each lot of the move, not the product cost.
+- Documented: a product with a cost whose stock came in at zero value is not blocked on the way out.
+
 ## 19.0.1.0.4 (2026-12-11)
 
 - Romanian translation (`i18n/ro.po`) and translation template (`.pot`).

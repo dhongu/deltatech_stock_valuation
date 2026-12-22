@@ -82,7 +82,10 @@ zero value too, and the cost of goods sold of every later sale is zero. With
 <li>an incoming move of a storable product is refused when its value would be zero: receipt
   without a price, inventory gain or quantity update of a product without cost, return
   valued at zero;</li>
-<li>an outgoing move is refused when the product has no cost.</li>
+<li>an outgoing move is refused when the unit cost is zero, compared at the precision of the cost
+  (6 decimals at least), not at the currency rounding (a cost of 0.001 is a cost); for lot-valued products
+  the cost of each lot is checked. A FIFO product with a cost whose stock came in at zero value
+  is not blocked on the way out (the issue is the receipt); it shows in <em>Stock Valued at Zero</em>.</li>
 </ul>
 <p><strong>Control lists</strong> (<em>Inventory &gt; Reporting &gt; Valuation Control</em>)</p>
 <ul class="list-unstyled row row-cols-1 row-cols-md-2 g-2 mt-1 mb-4"><li class="col"><div class="border rounded-3 px-3 py-2 h-100 d-flex align-items-start"><span class="flex-shrink-0 text-center d-inline-block" style="background-color:#714B67;color:#ffffff;width:34px;height:34px;line-height:34px;font-size:16px;border-radius:50%;margin-right:12px;"><span class="fa fa-tag" style="" aria-hidden="true"></span></span><div>categories using another cost method than the company;</div></div></li><li class="col"><div class="border rounded-3 px-3 py-2 h-100 d-flex align-items-start"><span class="flex-shrink-0 text-center d-inline-block" style="background-color:#714B67;color:#ffffff;width:34px;height:34px;line-height:34px;font-size:16px;border-radius:50%;margin-right:12px;"><span class="fa fa-cube" style="" aria-hidden="true"></span></span><div>storable products without cost;</div></div></li><li class="col"><div class="border rounded-3 px-3 py-2 h-100 d-flex align-items-start"><span class="flex-shrink-0 text-center d-inline-block" style="background-color:#714B67;color:#ffffff;width:34px;height:34px;line-height:34px;font-size:16px;border-radius:50%;margin-right:12px;"><span class="fa fa-cubes" style="" aria-hidden="true"></span></span><div>stock valued at zero: incoming moves valued at zero with quantity still left in stock,
@@ -208,6 +211,13 @@ Point of Sale</em>, which stops the product at the cart instead.</p>
 </div>
 <div class="tab-pane fade py-2" id="tb-panel-versions" style="font-size:16px;line-height:1.65;color:#212529;font-weight:400;">
 <div class="mb-2"><span class="d-inline-block rounded-pill fw-bold text-uppercase" style="background-color:#DEF1DD;color:#006F42;padding:5px 14px;font-size:12px;letter-spacing:0.14em;"><span class="fa fa-history" style="margin-right:6px;" aria-hidden="true"></span>Versions</span></div>
+<h2 class="mt-5 mb-3" style="border:none;font-family:'Caveat',Georgia,'Times New Roman',serif;font-weight:700;color:#006F42;font-size:36px;line-height:1.1;letter-spacing:0;">19.0.1.0.5 <span style="display:inline-block;padding:0 6px;white-space:nowrap;background-image:url(https://apps.odoo.com/openerp_website/static/src/img/highlights/green_highlight_03.svg);background-position:center 75%;background-repeat:no-repeat;background-size:100% 60%;">(2026-12-22)</span></h2>
+<ul>
+<li>The zero-cost check of outgoing moves compares the unit cost at its own precision (6 decimals
+  at least), no longer at the currency rounding: a cost of 0.001 is no longer treated as zero.</li>
+<li>For lot-valued products the check uses the cost of each lot of the move, not the product cost.</li>
+<li>Documented: a product with a cost whose stock came in at zero value is not blocked on the way out.</li>
+</ul>
 <h2 class="mt-5 mb-3" style="border:none;font-family:'Caveat',Georgia,'Times New Roman',serif;font-weight:700;color:#006F42;font-size:36px;line-height:1.1;letter-spacing:0;">19.0.1.0.4 <span style="display:inline-block;padding:0 6px;white-space:nowrap;background-image:url(https://apps.odoo.com/openerp_website/static/src/img/highlights/green_highlight_03.svg);background-position:center 75%;background-repeat:no-repeat;background-size:100% 60%;">(2026-12-11)</span></h2>
 <ul>
 <li>Romanian translation (<code class="border rounded px-2" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;">i18n/ro.po</code>) and translation template (<code class="border rounded px-2" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;">.pot</code>).</li>

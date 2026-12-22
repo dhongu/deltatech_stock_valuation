@@ -205,9 +205,11 @@ Ce se verifică, doar pentru produsele **stocabile**:
 | Mișcare | Refuzată când |
 |---|---|
 | intrare (recepție, plus la inventar, corecție de cantitate, retur) | valoarea pe care ar primi-o la validare este zero — din factură, din comanda de achiziție, din retur sau din costul produsului |
-| ieșire (livrare, minus la inventar, consum) | produsul nu are cost |
+| ieșire (livrare, minus la inventar, consum) | costul unitar este zero sau negativ, la precizia costului (cel puțin 6 zecimale), nu la rotunjirea monedei: un cost de 0,001 este cost. Pentru produsele cu **evidență pe loturi valorizate** se verifică costul fiecărui lot de pe linie (linia fără lot folosește costul produsului) |
 
-Remediere: completați **Cost** pe produs sau prețul pe linia comenzii de achiziție, apoi validați din
+Verificarea ieșirii privește costul unitar, nu valoarea rândului: la cantități mici valoarea poate rotunji la 0,00 pe document, fără ca produsul să fie fără cost (pct. 95 alin. 1 OMFP 1802/2014: ieșirea se evaluează la valoarea de intrare; la loturi, pct. 96 alin. 3 și pct. 285).
+
+Remediere: completați **Cost** pe produs (sau pe lot, la produsele cu loturi valorizate) sau prețul pe linia comenzii de achiziție, apoi validați din
 nou. Mișcările deja validate sau anulate nu se verifică; nici cele ale produselor consumabile sau
 servicii.
 
@@ -271,8 +273,10 @@ mișcării de ieșire. Ce previne blocarea:
 | vânzarea ulterioară a acestui stoc | factura clientului nu are linia Dr 607 / Cr 371 (Odoo o omite la valoare zero) | costul mărfurilor vândute e subevaluat, profitul supraevaluat |
 | recepție vândută înainte de sosirea facturii de achiziție, pe un produs fără cost | livrarea iese la cost 0; factura furnizorului debitează apoi 371 cu valoarea întreagă | 371 rămâne cu sold pentru un stoc care a ieșit deja, până la închiderea stocului, care trece diferența pe 607 |
 
+**Stoc intrat la zero, produs cu cost.** Un produs FIFO cu **Cost** completat, al cărui stoc a intrat la valoare zero, iese tot la zero și **nu e blocat**: ieșirea se evaluează la valoarea de intrare (pct. 95 alin. 1), iar greșeala e la intrare. Stocul apare în lista *Stock Valued at Zero*; se corectează prin reevaluarea intrării, nu la ieșire.
+
 Cu blocare, intrarea fără preț nu se mai validează până nu are cost, iar ieșirile au costul
-produsului; notele 371 / 607 de mai sus primesc valori.
+produsului (sau al lotului); notele 371 / 607 de mai sus primesc valori.
 
 **Bunuri cu reducere comercială integrală** (pct. 76 alin. 1^1): nota **Dr 371 / Cr 758** la valoarea
 justă e **manuală**, făcută de contabil; Odoo nu o generează din factura cu valoare zero. O recepție
@@ -302,7 +306,7 @@ implicit al companiei (607 în `l10n_ro`, pentru că 371 nu are cont de variați
 |---|---|
 | `stock_account` (Odoo standard) | metoda de cost și evaluarea pe companie și pe categorie, valoarea mișcărilor, notele de stoc |
 | `deltatech_stock_valuation_guard_pos` | se instalează automat cu *Point of Sale*: oprește în coș produsul fără cost; comenzile POS nu se mai verifică pe server |
-| `deltatech_stock_valuation` | costul mediu pe produs, arie și cont al suitei; la ieșiri, controlul de aici verifică **costul global** al produsului, nu prețul pe arie: un produs cu cost global 0 și preț pe arie este blocat |
+| `deltatech_stock_valuation` | costul mediu pe produs, arie și cont al suitei; la ieșiri, controlul de aici verifică **costul global** al produsului (la loturi valorizate, costul lotului), nu prețul pe arie: un produs cu cost global 0 și preț pe arie este blocat |
 
 **Ce e automat:** refuzul categoriilor pe altă metodă (cu bifa pornită), refuzul validării
 mișcărilor fără valoare, salvarea costurilor înainte de aliniere, listele de control.
@@ -329,6 +333,8 @@ notele explicative.
       aceeași recepție cu preț pe comanda de achiziție trece (cu Achiziții instalat).
 - [ ] Livrarea unui produs stocabil fără cost e refuzată; după completarea costului, trece.
 - [ ] Un plus la inventar pe un produs fără cost e refuzat.
+- [ ] Livrarea unui produs cu cost sub 0,01 (de ex. 0,001) trece.
+- [ ] La un produs cu loturi valorizate, livrarea unui lot fără cost e refuzată chiar dacă produsul are cost; lotul cu cost trece chiar dacă produsul nu are.
 - [ ] Produsele consumabile și serviciile nu sunt blocate.
 - [ ] *Stock Valued at Zero* arată doar intrările la zero care mai au cantitate în stoc.
 - [ ] *Moves Valued at Zero* arată doar mișcările din ultimele 30 de zile ale companiei curente.
@@ -340,7 +346,7 @@ notele explicative.
 |---|---|---|
 | *The company … uses one cost method for every product category: …. These categories differ: …* | se creează sau se modifică o categorie pe altă metodă sau evaluare, cu **One Cost Method** pornit | lăsați metoda companiei pe categorie; dacă metoda companiei trebuie schimbată, schimbați-o în Setări și rulați alinierea |
 | *These stock moves would carry no value: - … enters the stock with no value* | intrare (recepție, plus la inventar, retur) fără preț și pe un produs fără cost | completați **Cost** pe produs sau prețul pe comanda de achiziție, apoi validați din nou |
-| *These stock moves would carry no value: - … has no cost* | ieșire (livrare, minus la inventar) pentru un produs fără cost | completați **Cost** pe produs |
+| *These stock moves would carry no value: - … has no cost* | ieșire (livrare, minus la inventar) pentru un produs sau un lot fără cost (lotul apare între paranteze drepte) | completați **Cost** pe produs; la produsele cu loturi valorizate, costul lotului afișat |
 | *Every product category already uses the cost method of the company.* | **Align the categories** apăsat când nu e nimic de aliniat | nimic de făcut |
 
 ## 10. Capturi de ecran
