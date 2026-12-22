@@ -8,14 +8,23 @@ from odoo.exceptions import UserError
 class ProductAccountDeterminationCopy(models.TransientModel):
     _name = "product.account.determination.copy"
     _description = "Copy account determination rules to other valuation areas"
+    _check_company_auto = True
 
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company)
     valuation_class_id = fields.Many2one("product.valuation.class", string="Valuation Class", required=True)
     source_area_id = fields.Many2one(
-        "valuation.area", string="Source Valuation Area", required=True, domain="[('company_id', '=', company_id)]"
+        "valuation.area",
+        string="Source Valuation Area",
+        required=True,
+        check_company=True,
+        domain="[('company_id', '=', company_id)]",
     )
     target_area_ids = fields.Many2many(
-        "valuation.area", string="Target Valuation Areas", required=True, domain="[('company_id', '=', company_id)]"
+        "valuation.area",
+        string="Target Valuation Areas",
+        required=True,
+        check_company=True,
+        domain="[('company_id', '=', company_id)]",
     )
     preview = fields.Text(compute="_compute_preview")
 

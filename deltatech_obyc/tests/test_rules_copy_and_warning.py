@@ -66,3 +66,15 @@ class TestRulesCopyAndWarning(TestCommon):
         # cu clasă pe categorie nu mai avertizează
         self.product_category.valuation_class_id = self.valuation_class
         self.assertFalse(template._onchange_obyc_missing_valuation_class())
+
+    def test_copy_rejects_area_of_another_company(self):
+        other_company = self.env["res.company"].create({"name": "OBYC Other Company"})
+        other_area = self.env["valuation.area"].create({"name": "Other", "code": "OT", "company_id": other_company.id})
+        with self.assertRaises(UserError):
+            self.env["product.account.determination.copy"].create(
+                {
+                    "valuation_class_id": self.valuation_class.id,
+                    "source_area_id": self.valuation_area.id,
+                    "target_area_ids": [(6, 0, other_area.ids)],
+                }
+            )
