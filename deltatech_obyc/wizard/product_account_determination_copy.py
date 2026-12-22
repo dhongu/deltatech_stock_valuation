@@ -32,21 +32,22 @@ class ProductAccountDeterminationCopy(models.TransientModel):
     def _get_missing_rules(self):
         """Perechile (regulă sursă, arie țintă) pentru care regula nu există încă."""
         self.ensure_one()
-        rules = self.env["product.account.determination"]
-        missing = []
-        for area in self.target_area_ids - self.source_area_id:
-            existing = rules.search(
-                [
-                    ("company_id", "=", self.company_id.id),
-                    ("valuation_class_id", "=", self.valuation_class_id.id),
-                    ("valuation_area_id", "=", area.id),
-                ]
-            )
-            existing_keys = {(r.transaction_key, r.account_modifier_id.id) for r in existing}
-            for rule in self._get_source_rules():
-                if (rule.transaction_key, rule.account_modifier_id.id) not in existing_keys:
-                    missing.append((rule, area))
-        return missing
+        source_rules = self._get_source_rules()
+        targets = self.target_area_ids - self.source_area_id
+        existing = self.env["product.account.determination"].search(
+            [
+                ("company_id", "=", self.company_id.id),
+                ("valuation_class_id", "=", self.valuation_class_id.id),
+                ("valuation_area_id", "in", targets.ids),
+            ]
+        )
+        existing_keys = {(r.valuation_area_id.id, r.transaction_key, r.account_modifier_id.id) for r in existing}
+        return [
+            (rule, area)
+            for area in targets
+            for rule in source_rules
+            if (area.id, rule.transaction_key, rule.account_modifier_id.id) not in existing_keys
+        ]
 
     @api.depends("company_id", "valuation_class_id", "source_area_id", "target_area_ids")
     def _compute_preview(self):

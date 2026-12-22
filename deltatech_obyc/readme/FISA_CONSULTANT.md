@@ -357,6 +357,21 @@ listează regulile care se vor crea, sau „Nimic de creat: toate regulile exist
 **Copiază regulile** creează regulile lipsă cu conturile ariei sursă și deschide lista lor.
 Verificați conturile pentru fiecare arie țintă. Nu are captură în această ediție a fișei.
 
+### Pasul 5d — Validarea în lot a mai multor transferuri (OBYC-012)
+
+*Inventar → Operații → Transferuri* → selectați două recepții ale aceleiași companii, de la
+furnizori diferiți, din aceeași arie cu **Jurnal de stoc** propriu → **Validează**. Fiecare
+furnizor primește nota lui (Dr 371 / Cr 408, cu partenerul pe notă), pe jurnalul ariei. Contactele
+aceluiași partener comercial au o singură notă. Înainte de 19.0.1.0.26 notele se uneau, iar
+validarea putea fi oprită de o eroare de partener. Fără ecran nou, nu are captură.
+
+### Pasul 5e — Factura unei companii secundare (OBYC-011)
+
+Utilizator cu acces în două companii, cu compania A selectată în interfață: factura din compania B,
+cu un produs care are clasa X în A și Y în B. Contul liniei se alege după regula clasei Y din B
+(compania liniei), nu după clasa X din compania selectată. Apare doar în multi-companie, nu are
+ecran nou și nu are captură.
+
 ### Pasul 6 — Recepția de la furnizor și nota ei
 
 *Inventar → Operații → Transferuri → Recepții* → **Validează** recepția de 10 buc. În baza demo
