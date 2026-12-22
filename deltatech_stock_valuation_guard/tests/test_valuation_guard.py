@@ -114,6 +114,45 @@ class TestValuationGuard(TransactionCase):
         move._action_done()
         self.assertEqual(move.state, "done")
 
+    def test_delivery_with_tiny_cost_passes(self):
+        """A cost under the currency rounding (0.01) but above zero is a cost."""
+        self.env["stock.quant"]._update_available_quantity(self.product, self.stock, 5.0)
+        self.product.standard_price = 0.001
+        self.company.valuation_guard_zero_cost = True
+        move = self._move(self.stock, self.customer)
+        move._action_done()
+        self.assertEqual(move.state, "done")
+
+    def _lot_product(self, product_cost, lot_cost):
+        product = self.env["product.product"].create(
+            {
+                "name": "Guard Lot Product",
+                "is_storable": True,
+                "tracking": "lot",
+                "lot_valuated": True,
+                "categ_id": self.categ.id,
+                "standard_price": product_cost,
+            }
+        )
+        lot = self.env["stock.lot"].create({"name": "GL1", "product_id": product.id, "standard_price": lot_cost})
+        # on creation a lot without cost takes the cost of the product: clear it afterwards
+        lot.with_context(disable_auto_revaluation=True).standard_price = lot_cost
+        self.env["stock.quant"]._update_available_quantity(product, self.stock, 5.0, lot_id=lot)
+        self.product = product
+        self.company.valuation_guard_zero_cost = True
+        return self._move(self.stock, self.customer)
+
+    def test_lot_without_cost_is_refused_even_if_product_has_cost(self):
+        move = self._lot_product(product_cost=2.0, lot_cost=0.0)
+        self.assertEqual(move.product_id.lot_valuated, True)
+        with self.assertRaises(UserError):
+            move._action_done()
+
+    def test_lot_with_cost_passes_even_if_product_has_none(self):
+        move = self._lot_product(product_cost=0.0, lot_cost=3.0)
+        move._action_done()
+        self.assertEqual(move.state, "done")
+
     def test_guard_off_lets_moves_through(self):
         move = self._move(self.supplier, self.stock)
         move._action_done()

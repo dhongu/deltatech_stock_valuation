@@ -25,7 +25,10 @@ zero value too, and the cost of goods sold of every later sale is zero. With
 - an incoming move of a storable product is refused when its value would be zero: receipt
   without a price, inventory gain or quantity update of a product without cost, return
   valued at zero;
-- an outgoing move is refused when the product has no cost.
+- an outgoing move is refused when the unit cost is zero, compared at the precision of the cost
+  (6 decimals at least), not at the currency rounding (a cost of 0.001 is a cost); for lot-valued products
+  the cost of each lot is checked. A FIFO product with a cost whose stock came in at zero value
+  is not blocked on the way out (the issue is the receipt); it shows in *Stock Valued at Zero*.
 
 **Control lists** (*Inventory > Reporting > Valuation Control*)
 

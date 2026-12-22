@@ -56,7 +56,12 @@ ticked:
 - an incoming move of a storable product is refused when its value would
   be zero: receipt without a price, inventory gain or quantity update of
   a product without cost, return valued at zero;
-- an outgoing move is refused when the product has no cost.
+- an outgoing move is refused when the unit cost is zero, compared at
+  the precision of the cost (6 decimals at least), not at the currency
+  rounding (a cost of 0.001 is a cost); for lot-valued products the cost
+  of each lot is checked. A FIFO product with a cost whose stock came in
+  at zero value is not blocked on the way out (the issue is the
+  receipt); it shows in *Stock Valued at Zero*.
 
 **Control lists** (*Inventory > Reporting > Valuation Control*)
 
@@ -151,6 +156,23 @@ Usage
 
 Changelog
 =========
+
+19.0.1.0.5 (2026-12-22)
+-----------------------
+
+- The zero-cost check of outgoing moves compares the unit cost at its
+  own precision (6 decimals at least), no longer at the currency
+  rounding: a cost of 0.001 is no longer treated as zero.
+- For lot-valued products the check uses the cost of each lot of the
+  move, not the product cost.
+- Documented: a product with a cost whose stock came in at zero value is
+  not blocked on the way out.
+
+19.0.1.0.4 (2026-12-11)
+-----------------------
+
+- Romanian translation (``i18n/ro.po``) and translation template
+  (``.pot``).
 
 19.0.1.0.3 (2026-11-04)
 -----------------------
