@@ -19,6 +19,10 @@ class ProductAccountDeterminationCopy(models.TransientModel):
     )
     preview = fields.Text(compute="_compute_preview")
 
+    def _compute_display_name(self):
+        for wizard in self:
+            wizard.display_name = self.env._("Copy rules to other areas")
+
     def _get_source_rules(self):
         self.ensure_one()
         return self.env["product.account.determination"].search(

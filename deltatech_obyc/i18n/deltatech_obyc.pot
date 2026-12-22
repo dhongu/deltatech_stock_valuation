@@ -47,6 +47,7 @@ msgstr ""
 
 #. module: deltatech_obyc
 #: model:ir.model.fields,field_description:deltatech_obyc.field_product_account_determination__company_id
+#: model:ir.model.fields,field_description:deltatech_obyc.field_product_account_determination_copy__company_id
 msgid "Company"
 msgstr ""
 
@@ -326,6 +327,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:deltatech_obyc.field_product_template__valuation_class_id
 #: model_terms:ir.ui.view,arch_db:deltatech_obyc.view_product_template_form_valuation_class
 #: model_terms:ir.ui.view,arch_db:deltatech_obyc.view_product_template_search_valuation_class
+#: model:ir.model.fields,field_description:deltatech_obyc.field_product_account_determination_copy__valuation_class_id
 msgid "Valuation Class"
 msgstr ""
 
@@ -374,6 +376,8 @@ msgid "The source valuation area has no rules for this valuation class."
 msgstr ""
 
 #. module: deltatech_obyc
+#. odoo-python
+#: code:addons/deltatech_obyc/wizard/product_account_determination_copy.py:0
 msgid "Copy rules to other areas"
 msgstr ""
 
@@ -386,10 +390,12 @@ msgid "Copy account determination rules to other valuation areas"
 msgstr ""
 
 #. module: deltatech_obyc
+#: model:ir.model.fields,field_description:deltatech_obyc.field_product_account_determination_copy__source_area_id
 msgid "Source Valuation Area"
 msgstr ""
 
 #. module: deltatech_obyc
+#: model:ir.model.fields,field_description:deltatech_obyc.field_product_account_determination_copy__target_area_ids
 msgid "Target Valuation Areas"
 msgstr ""
 

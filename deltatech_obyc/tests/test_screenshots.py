@@ -257,6 +257,23 @@ class TestObycScreenshots(AccountTestInvoicingCommon, ScreenshotCase or object):
         company.downpayment_account_id = cls.account_advance
         cls.down_payment_invoice, cls.final_invoice = cls._make_down_payment_flow(qty=2.0, price=150.0, percentage=30.0)
 
+        # 9) Pasul 5b (OBYC-015): produs stocabil cu evaluare automată, fără clasă de evaluare
+        categ_no_class = env["product.category"].create(
+            {"name": "Piese de schimb", "property_valuation": "real_time", "property_cost_method": "average"}
+        )
+        cls.product_no_class = env["product.product"].create(
+            {"name": "Piesă fără clasă", "is_storable": True, "categ_id": categ_no_class.id}
+        )
+        # 10) Pasul 5c (OBYC-015): copierea regulilor clasei „Marfă” din aria sursă în a doua arie
+        cls.copy_wizard = env["product.account.determination.copy"].create(
+            {
+                "company_id": company.id,
+                "valuation_class_id": cls.valuation_class.id,
+                "source_area_id": cls.valuation_area.id,
+                "target_area_ids": [Command.set(cls.valuation_area2.ids)],
+            }
+        )
+
         # --- Acțiuni -----------------------------------------------------------------
         cls.act_determination = env.ref("deltatech_obyc.action_product_account_determination").id
         cls.act_valuation_class = env.ref("deltatech_obyc.action_product_valuation_class").id
@@ -640,6 +657,28 @@ class TestObycScreenshots(AccountTestInvoicingCommon, ScreenshotCase or object):
             {
                 **self.account_move_shot(self.price_diff_bill, "11b_vendor_bill_price_difference.png"),
                 "url": f"action={self.act_in_invoice}&id={self.price_diff_bill.id}&model=account.move&view_type=form",
+            },
+            # 5b. Avertismentul „Clasă de evaluare lipsă” la produsul stocabil fără clasă (OBYC-015)
+            {
+                "path": f"/web?debug=0#id={self.product_no_class.product_tmpl_id.id}&model=product.template&view_type=form",
+                "name": "05b_missing_valuation_class_warning.png",
+                "wait": ".o_form_view",
+                "eval": """
+                    () => {
+                        const box = document.querySelector("div[name='is_storable'] input");
+                        if (box) { box.click(); box.click(); }
+                    }
+                """,
+                "eval_wait": 2000,
+                "settle": 2000,
+            },
+            # 5c. Asistentul „Copiere reguli pe alte arii” cu previzualizarea regulilor lipsă (OBYC-015)
+            {
+                "path": f"/web?debug=0#id={self.copy_wizard.id}&model=product.account.determination.copy&view_type=form",
+                "name": "05c_copy_rules_wizard.png",
+                "wait": ".o_form_view",
+                "highlight": ["div[name='source_area_id']", "div[name='target_area_ids']", "div[name='preview']"],
+                "settle": 2000,
             },
         ]
         self.capture_screenshots(shots)

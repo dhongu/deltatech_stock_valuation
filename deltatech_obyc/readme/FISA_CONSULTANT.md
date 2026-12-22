@@ -346,7 +346,9 @@ modificarea bifei **Stocabil**, a categoriei sau a clasei apare avertismentul **
 lipsă**: produsul nu va genera note de stoc OBYC. Avertismentul nu blochează salvarea și apare
 numai dacă compania are reguli OBYC. Pe produsele existente, deschise fără modificări, nu apare:
 căutați-le în lista de produse după **Clasă de evaluare** și completați clasa pe categorie sau pe
-produs. Nu are captură în această ediție a fișei.
+produs.
+
+![Avertisment clasă de evaluare lipsă](screenshots/05b_missing_valuation_class_warning.png)
 
 ### Pasul 5c — Copierea regulilor pe alte arii (OBYC-015)
 
@@ -355,22 +357,9 @@ utilizatorilor cu rolul Contabilitate: Consilier). Completați **Clasă de evalu
 evaluare sursă** (aria deja configurată) și **Arii de evaluare țintă**. Câmpul **Previzualizare**
 listează regulile care se vor crea, sau „Nimic de creat: toate regulile există deja.". Butonul
 **Copiază regulile** creează regulile lipsă cu conturile ariei sursă și deschide lista lor.
-Verificați conturile pentru fiecare arie țintă. Nu are captură în această ediție a fișei.
+Verificați conturile pentru fiecare arie țintă.
 
-### Pasul 5d — Validarea în lot a mai multor transferuri (OBYC-012)
-
-*Inventar → Operații → Transferuri* → selectați două recepții ale aceleiași companii, de la
-furnizori diferiți, din aceeași arie cu **Jurnal de stoc** propriu → **Validează**. Fiecare
-furnizor primește nota lui (Dr 371 / Cr 408, cu partenerul pe notă), pe jurnalul ariei. Contactele
-aceluiași partener comercial au o singură notă. Înainte de 19.0.1.0.26 notele se uneau, iar
-validarea putea fi oprită de o eroare de partener. Fără ecran nou, nu are captură.
-
-### Pasul 5e — Factura unei companii secundare (OBYC-011)
-
-Utilizator cu acces în două companii, cu compania A selectată în interfață: factura din compania B,
-cu un produs care are clasa X în A și Y în B. Contul liniei se alege după regula clasei Y din B
-(compania liniei), nu după clasa X din compania selectată. Apare doar în multi-companie, nu are
-ecran nou și nu are captură.
+![Copiere reguli pe alte arii](screenshots/05c_copy_rules_wizard.png)
 
 ### Pasul 6 — Recepția de la furnizor și nota ei
 
@@ -754,6 +743,25 @@ Observații:
 - [ ] nota de credit (client sau furnizor) este pe același cont ca factura, în roșu cu storno activ
 - [ ] la compania cu arii, serviciile și consumabilele cu clasă din categorie, pe factura fără arie, iau contul regulii fără arie sau, în lipsa ei, contul de venit/cheltuială de pe produs ori categorie (de exemplu 704 / 628), nu contul implicit al jurnalului
 
+### Remedieri fără ecran nou
+
+Aceste două remedieri nu schimbă niciun ecran, deci nu au pas și nici captură; se verifică după descriere.
+
+**Validarea în lot a mai multor transferuri (OBYC-012).**
+
+*Inventar → Operații → Transferuri* → selectați două recepții ale aceleiași companii, de la
+furnizori diferiți, din aceeași arie cu **Jurnal de stoc** propriu → **Validează**. Fiecare
+furnizor primește nota lui (Dr 371 / Cr 408, cu partenerul pe notă), pe jurnalul ariei. Contactele
+aceluiași partener comercial au o singură notă. Înainte de 19.0.1.0.26 notele se uneau, iar
+validarea putea fi oprită de o eroare de partener.
+
+**Factura unei companii secundare (OBYC-011).**
+
+Utilizator cu acces în două companii, cu compania A selectată în interfață: factura din compania B,
+cu un produs care are clasa X în A și Y în B. Contul liniei se alege după regula clasei Y din B
+(compania liniei), nu după clasa X din compania selectată. Apare doar în multi-companie, nu are
+ecran nou.
+
 ## 9. Mesaje de eroare frecvente
 
 | Mesaj | Cauză | Remediere |
@@ -876,8 +884,11 @@ produs de pe factura de vânzare și de pe cea de furnizor, apoi capturează ecr
 | `03_valuation_class_list.png` | lista claselor de evaluare |
 | `04_valuation_area_journal.png` | aria de evaluare cu Jurnal de stoc propriu |
 | `05_product_valuation_class.png` | produsul cu Clasă de evaluare (tab Contabilitate) |
+| `05b_missing_valuation_class_warning.png` | avertismentul „Clasă de evaluare lipsă” la produsul stocabil fără clasă (OBYC-015) |
+| `05c_copy_rules_wizard.png` | asistentul „Copiere reguli pe alte arii”, cu previzualizarea regulilor lipsă (OBYC-015) |
 | `06_stock_move_obyc_entry.png` | nota recepției: Dr 371 / Cr 408, pe jurnalul ariei |
 | `11_vendor_bill_408.png` | factura de furnizor: Dr 408 + 4426 / Cr 401, linia de produs pe 408 (OBYC-001) |
+| `11b_vendor_bill_price_difference.png` | factura de furnizor cu diferență de preț: liniile de corecție Dr 371 / Cr 408 (OBYC-014) |
 | `07_storno_return.png` | returul la furnizor cu storno: Dr 371 −500 / Cr 408 −500 |
 | `08_delivery_cogs_entry.png` | nota livrării: Dr 607 / Cr 371 (costul la livrare) |
 | `08b_transit_out_entry.png` | nota de ieșire prin tranzit: Dr 371.09 / Cr 371.00, 400,00 lei (4 buc.), pe aria care predă |
