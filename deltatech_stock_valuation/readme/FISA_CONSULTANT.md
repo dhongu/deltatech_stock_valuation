@@ -390,8 +390,18 @@ Valuation**) nu mai sunt afișate în setări. Pentru depanare punctuală, în *
 meniul **Acțiune** oferă **Recompute Amount** pe înregistrările selectate din Product Valuation /
 Product Valuation History și **Recompute Valuation** pe produsele selectate.
 
+**Resetarea progresului** nu are buton în setări; se apelează doar prin RPC sau printr-o acțiune
+personalizată (`reset_refresh_valuation_step`). Este refuzată cât timp recalculul de fundal rulează
+(cronul e activ): ciclul își păstrează compania și pasul. Pentru a reseta, opriți întâi ciclul cu
+**Stop Background Refresh**.
+
+Ecranul de pornire este secțiunea **Evaluare** din setări, cu butonul **Recompute All (Background)**
+evidențiat:
+
+![Setări Inventar — butonul Recompute All (Background)](screenshots/03_setari_refresh.png)
+
 Starea **Running…** și notificările depind de acțiunea planificată pornită în fundal, așa că nu au
-captură proprie; ecranul de pornire este captura 03.
+captură proprie.
 
 ### Pasul 8 — Vedeți evaluarea pe produs
 
@@ -585,6 +595,7 @@ Modulul nu alimentează direct nicio declarație ANAF.
 - [ ] cu `deltatech_obyc`, livrarea scade stocul la data livrării, iar factura de client nu mai scade a doua oară cantitatea
 - [ ] cu `deltatech_obyc` 19.0.1.0.4: factura de furnizor după recepție stinge 408 și nu debitează 371; factura de client trece venitul pe 707, nu pe 371
 - [ ] **Recompute All (Background)** rulează complet: **Running…** dispare, iar rândul de sub **Next step** arată ultimul pas și durata
+- [ ] resetul progresului (RPC `reset_refresh_valuation_step`) este refuzat cât ciclul de fundal e activ și permis după **Stop Background Refresh**
 - [ ] un utilizator fără grupul **Administrator de sistem** nu vede **Inventar → Configurare → Setări**, deci nici recalcularea
 
 ### Reconciliere la închiderea lunii și la inventariere
@@ -640,6 +651,7 @@ Rulați procedura pe aceeași companie și la aceeași dată, după postarea not
 | `Valuation Area is required for stockable products. If the product is not stockable, you can leave it empty.` | o linie contabilă cu produs stocabil nu are arie de evaluare (de exemplu aria a fost golită manual) | completați aria pe linie sau lăsați-o să se completeze automat; verificați aria companiei în setări |
 | `Category '...': Use Valuation Area Price is not compatible with FIFO costing method. Please use AVCO.` | **Use Valuation Area Price** activ pe o categorie FIFO (prin import sau schimbarea metodei) | treceți categoria pe AVCO sau dezactivați opțiunea; schimbarea metodei cere decizia contabilului (OMFP pct. 287) |
 | `Only System Administrator can do this action!` | acțiunea de recalculare e apelată (prin cod sau integrare) de un utilizator fără grupul **Administrator de sistem**; din interfață, acesta nu vede Setări | rulați recalcularea cu un administrator |
+| eroare `A background recompute is running. Stop it before resetting the refresh progress.` | resetul progresului (RPC) cerut cât recalculul de fundal e activ | apăsați **Stop Background Refresh**, apoi repetați resetul |
 | notificarea `A background recompute is already running.` | o recalculare în fundal este deja pornită | așteptați finalul sau apăsați **Stop Background Refresh** |
 | butonul **Recompute All (Background)** lipsește din setări | **Valuation Area Level** nu este **Company** | treceți nivelul pe **Company**; celelalte niveluri nu au recalculare în interfață |
 | avertisment în log: `nu există evaluare pentru produsul ... în aria ... — se folosește prețul standard` | ieșire cu **Use Valuation Area Price** pentru un produs fără evaluare (sau cu preț zero) în arie | rulați recalcularea sau verificați notele de intrare ale produsului |
@@ -690,8 +702,8 @@ contabile, balanță, raportul de stoc).
     corectate la actualizarea modulului;
   - actualizarea readuce pe aria propriei companii liniile contabile mutate de versiunea veche și
     șterge rândurile de evaluare / istoric rămase pe aria altei companii. După actualizare, la
-    clienții cu mai multe companii: **Reset** la ciclul de fundal rămas în curs, apoi **Recompute All
-    (Background)** din fiecare companie.
+    clienții cu mai multe companii: **Stop Background Refresh** la ciclul de fundal rămas în curs, resetul progresului prin
+    RPC (`reset_refresh_valuation_step`), apoi **Recompute All (Background)** din fiecare companie.
   În manual: configurarea și recalcularea se fac din fiecare companie, pe rând.
 - **OBYC la clienții RO.** Recomandați `deltatech_obyc`, cu limitele lui deschise: venitul
   livrărilor nefacturate (OBYC-002), cheile de ajustare de inventar inversate (OBYC-005), note și

@@ -25,6 +25,6 @@ Configuration requires the **System Administrator** group.
    expected for 301 and 608 for 381); with several stock accounts, use `deltatech_obyc`.
 8. **Initial recompute.** After the first installation or a data import, run the full recompute
    (see *Usage*, step 7), once for each company. After the upgrade to 19.0.0.0.11 on a database
-   with several companies, reset a background run that was in progress (it did not record its
-   company) and run the full recompute from each company: the upgrade removes the valuation rows
+   with several companies, press *Stop Background Refresh* and reset (through RPC `reset_refresh_valuation_step`) a
+   background run that was in progress (it did not record its company) and run the full recompute from each company: the upgrade removes the valuation rows
    written by the old version on the area of another company.

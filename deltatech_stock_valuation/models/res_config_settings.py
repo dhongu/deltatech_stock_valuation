@@ -160,6 +160,13 @@ class ResConfigSettings(models.TransientModel):
 
     def reset_refresh_valuation_step(self):
         self._check_refresh_access()
+        # Un ciclu de fundal activ își păstrează compania în parametri: golirea ei ar muta
+        # următorul pas pe compania cronului. Resetul se face doar după oprirea ciclului.
+        cron = self.env.ref(_CRON_XMLID, raise_if_not_found=False)
+        if cron and cron.sudo().active:
+            raise UserError(
+                self.env._("A background recompute is running. Stop it before resetting the refresh progress.")
+            )
         ICP = self.env["ir.config_parameter"].sudo()
         ICP.set_param(_PARAM_STEP, "1")
         ICP.set_param(_PARAM_STEP5_LAST_PID, "0")

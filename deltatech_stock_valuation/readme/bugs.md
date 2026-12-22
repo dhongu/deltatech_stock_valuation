@@ -181,7 +181,7 @@ Compared the current local `19.0` source with the original audit snapshot. Repos
 ## SV-011 — Resetting refresh progress can redirect an active background run to the cron company
 
 - **Priority:** P2
-- **Status:** Open (2026-10-02).
+- **Status:** Fixed in 19.0.0.0.15 (pending PR).
 - **Source:** `models/res_config_settings.py, reset_refresh_valuation_step; models/product_valuation.py, _auto_refresh_step`.
 - **Trigger:** While a background cycle for company B is active, an administrator calls the public reset method through RPC or a custom action. The standard manual reset button is currently commented out.
 - **Observed behavior:** Reset clears the saved company and resets step/cursor without checking or disabling the cron. Its next invocation falls back to the cron environment company A and starts step 1 there. This bypasses the company guard used by manual stepping.

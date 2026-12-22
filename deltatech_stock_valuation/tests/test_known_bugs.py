@@ -203,6 +203,14 @@ class TestKnownBugs(AccountTestInvoicingCommon):
             settings_b.refresh_stock_valuation()
         self.assertEqual(ICP.get_param(_PARAM_STEP), "2")
 
+        # SV-011: cu ciclul de fundal activ, resetul din B e refuzat și compania lui A rămâne
+        cron = self.env.ref("deltatech_stock_valuation.ir_cron_auto_refresh_valuation")
+        cron.sudo().active = True
+        with self.assertRaises(UserError):
+            settings_b.reset_refresh_valuation_step()
+        self.assertEqual(ICP.get_param(_PARAM_COMPANY), str(self.company_a.id))
+        cron.sudo().active = False
+
         settings_b.reset_refresh_valuation_step()
         self.assertFalse(ICP.get_param(_PARAM_COMPANY))
 
