@@ -590,6 +590,7 @@ Modulul nu alimentează direct nicio declarație ANAF.
 - [ ] cu `deltatech_obyc`, livrarea scade stocul la data livrării, iar factura de client nu mai scade a doua oară cantitatea
 - [ ] cu `deltatech_obyc` 19.0.1.0.4: factura de furnizor după recepție stinge 408 și nu debitează 371; factura de client trece venitul pe 707, nu pe 371
 - [ ] **Recompute All (Background)** rulează complet: **Running…** dispare, iar rândul de sub **Next step** arată ultimul pas și durata
+- [ ] resetul progresului (RPC `reset_refresh_valuation_step`) este refuzat cât ciclul de fundal e activ și permis după **Stop Background Refresh**
 - [ ] un utilizator fără grupul **Administrator de sistem** nu vede **Inventar → Configurare → Setări**, deci nici recalcularea
 
 ### Reconciliere la închiderea lunii și la inventariere
