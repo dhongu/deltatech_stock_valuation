@@ -880,8 +880,19 @@ class ProductValuationHistory(models.Model):
         self.env.company.set_stock_valuation_at_company_level()
         valuation_area = self.env.company.valuation_area_id
 
+        account_ids = tuple(self.env["account.account"].search([("is_for_stock_valuation", "=", True)]).ids)
+        if not account_ids:
+            # fără conturi nu există ce recalcula; `IN ()` este SQL invalid, iar istoricul
+            # existent se păstrează până la configurarea conturilor
+            _logger.warning(
+                "deltatech_stock_valuation: niciun cont de evaluare a stocului pentru compania %s; "
+                "recalcularea istoricului a fost omisă",
+                self.env.company.display_name,
+            )
+            return
+
         params = {
-            "account_ids": tuple(self.env["account.account"].search([("is_for_stock_valuation", "=", True)]).ids),
+            "account_ids": account_ids,
             "valuation_area_id": valuation_area.id,
             "company_id": self.env.company.id,
             "currency_id": self.env.company.currency_id.id,

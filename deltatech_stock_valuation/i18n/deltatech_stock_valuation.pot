@@ -490,3 +490,10 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:deltatech_stock_valuation.product_valuation_history_view_tree
 msgid "sum_qty_out"
 msgstr ""
+
+#. module: deltatech_stock_valuation
+#. odoo-python
+#: code:addons/deltatech_stock_valuation/models/res_config_settings.py:0
+msgid ""
+"There is no stock valuation account. Set the stock valuation account on the product categories or check 'Stock Valuation' on the account, then recompute."
+msgstr ""

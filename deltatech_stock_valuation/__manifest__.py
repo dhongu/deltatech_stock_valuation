@@ -6,7 +6,7 @@
 {
     "name": "Product Valuation",
     "summary": "Weighted average cost per product, valuation area and account, from journal entries",
-    "version": "19.0.0.0.15",
+    "version": "19.0.0.0.16",
     "author": "Terrabit, Dorin Hongu",
     "website": "https://www.terrabit.ro",
     "category": "Valuation/Valuation",
