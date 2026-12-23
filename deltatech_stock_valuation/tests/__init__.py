@@ -14,3 +14,4 @@ from . import test_screenshots
 from . import test_reversal_no_storno
 from . import test_known_bugs
 from . import test_company_rules
+from . import test_recompute_no_accounts

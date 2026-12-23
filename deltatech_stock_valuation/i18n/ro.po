@@ -21,3 +21,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:deltatech_stock_valuation.field_res_config_settings__module_deltatech_stock_valuation
 msgid "Stock Valuation"
 msgstr "Evaluare stoc"
+
+#. module: deltatech_stock_valuation
+#. odoo-python
+#: code:addons/deltatech_stock_valuation/models/res_config_settings.py:0
+msgid ""
+"There is no stock valuation account. Set the stock valuation account on the product categories or check 'Stock Valuation' on the account, then recompute."
+msgstr ""
+"Nu există niciun cont de evaluare a stocului. Setați contul de evaluare a stocului pe categoriile de produse sau bifați „Evaluare stoc” pe cont, apoi recalculați."

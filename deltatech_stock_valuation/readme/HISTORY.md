@@ -1,3 +1,9 @@
+## 19.0.0.0.16 (2026-12-23)
+
+- Fix: recomputing the valuation history on a company without any stock valuation account no longer
+  fails with an SQL error. The settings buttons explain what to configure; a background run that
+  finds no account finishes without changing the history (SV-013).
+
 ## 19.0.0.0.15 (2026-12-22)
 
 - Fix (SV-011): **Reset** of the refresh progress is refused while the background recompute is running, so an active run keeps its company and step. Press **Stop Background Refresh** first, then reset (the reset has no button in the settings; it is called through RPC).

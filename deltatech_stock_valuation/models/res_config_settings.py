@@ -98,10 +98,24 @@ class ResConfigSettings(models.TransientModel):
             )
         ICP.set_param(_PARAM_COMPANY, str(self.company_id.id))
 
+    def _check_valuation_accounts(self):
+        """Recalculul istoricului cere cel puțin un cont de evaluare a stocului."""
+        company = self.company_id
+        company.set_stock_valuation_at_company_level()
+        accounts = self.env["account.account"].with_company(company)
+        if not accounts.search_count([("is_for_stock_valuation", "=", True)], limit=1):
+            raise UserError(
+                self.env._(
+                    "There is no stock valuation account. Set the stock valuation account on the "
+                    "product categories or check 'Stock Valuation' on the account, then recompute."
+                )
+            )
+
     def refresh_stock_valuation(self):
         if self.valuation_area_level != "company":
             return
         self._check_refresh_access()
+        self._check_valuation_accounts()
 
         ICP = self.env["ir.config_parameter"].sudo()
         step = int(ICP.get_param(_PARAM_STEP, "1"))
@@ -206,6 +220,7 @@ class ResConfigSettings(models.TransientModel):
                 self.env._("A background recompute is already running."),
                 "warning",
             )
+        self._check_valuation_accounts()
 
         ICP = self.env["ir.config_parameter"].sudo()
         # Restart a clean cycle and remember who should be notified.
@@ -225,6 +240,7 @@ class ResConfigSettings(models.TransientModel):
 
     def start_auto_refresh(self):
         self._check_refresh_access()
+        self._check_valuation_accounts()
         ICP = self.env["ir.config_parameter"].sudo()
         ICP.set_param(_PARAM_NOTIFY_UID, str(self.env.uid))
         # reluarea continuă ciclul companiei care l-a început; un ciclu nou e al companiei curente

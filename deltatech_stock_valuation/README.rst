@@ -215,10 +215,11 @@ Configuration requires the **System Administrator** group.
 8. **Initial recompute.** After the first installation or a data import,
    run the full recompute (see *Usage*, step 7), once for each company.
    After the upgrade to 19.0.0.0.11 on a database with several
-   companies, reset a background run that was in progress (it did not
-   record its company) and run the full recompute from each company: the
-   upgrade removes the valuation rows written by the old version on the
-   area of another company.
+   companies, press *Stop Background Refresh* and reset (through RPC
+   ``reset_refresh_valuation_step``) a background run that was in
+   progress (it did not record its company) and run the full recompute
+   from each company: the upgrade removes the valuation rows written by
+   the old version on the area of another company.
 
 Usage
 =====
@@ -477,6 +478,22 @@ Scriptul de backfill e util și de sine stătător la migrări.
 
 Changelog
 =========
+
+19.0.0.0.16 (2026-12-23)
+------------------------
+
+- Fix: recomputing the valuation history on a company without any stock
+  valuation account no longer fails with an SQL error. The settings
+  buttons explain what to configure; a background run that finds no
+  account finishes without changing the history (SV-013).
+
+19.0.0.0.15 (2026-12-22)
+------------------------
+
+- Fix (SV-011): **Reset** of the refresh progress is refused while the
+  background recompute is running, so an active run keeps its company
+  and step. Press **Stop Background Refresh** first, then reset (the
+  reset has no button in the settings; it is called through RPC).
 
 19.0.0.0.14 (2026-10-16)
 ------------------------
