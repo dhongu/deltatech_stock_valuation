@@ -222,7 +222,9 @@ Date minime pentru demo:
    mărfuri). Fără cont, ajustările și rebuturile nu postează note, iar 371 nu le reflectă
    (monografia în secțiunea 6).
 8. **Recalcularea inițială** — după prima instalare sau după un import de date, rulați
-   recalcularea completă (pasul 7 din flux).
+   recalcularea completă (pasul 7 din flux). Înainte, verificați că există cel puțin un cont cu
+   bifa **Evaluare stoc** (pasul 4; verificarea din secțiunea 8): fără el, recalcularea este
+   refuzată.
 
 ## 6. Flux de utilizare
 
@@ -375,6 +377,9 @@ secțiunea **Evaluare**, apăsați **Recompute All (Background)** și confirmaț
   acțiunea planificată rulează cu altă companie implicită. Pe o bază cu mai multe companii, porniți
   recalcularea din fiecare companie, pe rând (un ciclu nou se poate porni după ce cel curent s-a
   terminat).
+- Fără niciun cont cu bifa **Evaluare stoc**, pornirea ciclului este refuzată cu un mesaj care
+  spune ce trebuie configurat (secțiunea 9). Un ciclu de fundal deja pornit care nu mai găsește
+  conturi se încheie fără să modifice istoricul; singurul semn este un avertisment în log.
 - Cât rulează, apare **Running…**, iar butonul devine **Stop Background Refresh**. O a doua pornire
   este blocată.
 - Utilizatorul care a pornit ciclul primește o **notificare** după fiecare pas, cu pasul și durata,
@@ -594,6 +599,7 @@ Modulul nu alimentează direct nicio declarație ANAF.
 - [ ] cu **Use Valuation Area Price**, o livrare din locație internă se valorizează la prețul din Product Valuation (prețul standard doar când evaluarea lipsește)
 - [ ] cu `deltatech_obyc`, livrarea scade stocul la data livrării, iar factura de client nu mai scade a doua oară cantitatea
 - [ ] cu `deltatech_obyc` 19.0.1.0.4: factura de furnizor după recepție stinge 408 și nu debitează 371; factura de client trece venitul pe 707, nu pe 371
+- [ ] înainte de recalculare, cel puțin un cont din Planul de Conturi are bifa **Evaluare stoc**; fără niciunul, **Recompute All (Background)** afișează mesajul din secțiunea 9, iar istoricul rămâne neschimbat
 - [ ] **Recompute All (Background)** rulează complet: **Running…** dispare, iar rândul de sub **Next step** arată ultimul pas și durata
 - [ ] resetul progresului (RPC `reset_refresh_valuation_step`) este refuzat cât ciclul de fundal e activ și permis după **Stop Background Refresh**
 - [ ] un utilizator fără grupul **Administrator de sistem** nu vede **Inventar → Configurare → Setări**, deci nici recalcularea
@@ -650,6 +656,7 @@ Rulați procedura pe aceeași companie și la aceeași dată, după postarea not
 |---|---|---|
 | `Valuation Area is required for stockable products. If the product is not stockable, you can leave it empty.` | o linie contabilă cu produs stocabil nu are arie de evaluare (de exemplu aria a fost golită manual) | completați aria pe linie sau lăsați-o să se completeze automat; verificați aria companiei în setări |
 | `Category '...': Use Valuation Area Price is not compatible with FIFO costing method. Please use AVCO.` | **Use Valuation Area Price** activ pe o categorie FIFO (prin import sau schimbarea metodei) | treceți categoria pe AVCO sau dezactivați opțiunea; schimbarea metodei cere decizia contabilului (OMFP pct. 287) |
+| `There is no stock valuation account. Set the stock valuation account on the product categories or check 'Stock Valuation' on the account, then recompute.` | recalculare pornită când niciun cont nu are bifa **Evaluare stoc** | setați contul de stoc pe categoriile de produse sau bifați **Evaluare stoc** pe cont, apoi porniți din nou recalcularea |
 | `Only System Administrator can do this action!` | acțiunea de recalculare e apelată (prin cod sau integrare) de un utilizator fără grupul **Administrator de sistem**; din interfață, acesta nu vede Setări | rulați recalcularea cu un administrator |
 | eroare `A background recompute is running. Stop it before resetting the refresh progress.` | resetul progresului (RPC) cerut cât recalculul de fundal e activ | apăsați **Stop Background Refresh**, apoi repetați resetul |
 | notificarea `A background recompute is already running.` | o recalculare în fundal este deja pornită | așteptați finalul sau apăsați **Stop Background Refresh** |
