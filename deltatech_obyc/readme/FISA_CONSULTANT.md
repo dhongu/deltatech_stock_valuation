@@ -380,6 +380,13 @@ jurnal**.
 3. **Verificați recepția:** are în continuare o singură notă, de 1.000,00 lei. O factură cu dată
    contabilă viitoare primește corecția abia când se postează, la data ei.
 
+![Factură de furnizor cu diferență de preț](screenshots/11b_vendor_bill_price_difference.png)
+
+**Ce cantitate se corectează:** doar cantitatea deja recepționată și încă nefacturată. Facturile parțiale se
+corectează pe rând, fiecare la prețul ei: 4 buc. la 110 lei și apoi 6 buc. la 120 lei dau 40,00, apoi
+120,00 lei. O factură emisă **înainte** de recepție nu are linii de corecție: recepția ia valoarea din
+factură.
+
 ### Pasul 7 — Returul la furnizor cu storno (înregistrare în roșu)
 
 Cu **Contabilitate storno** activ pe companie: din recepția validată, butonul **Retur**. În Odoo 20
@@ -422,6 +429,12 @@ costul de 100 lei, din Magazin central (371.01) în Depozit (371.02).
    poartă aria mișcării ei. Sosirea ia valoarea plecării, chiar dacă între timp costul s-a schimbat.
    Marfa plecată și nesosită la sfârșitul lunii este soldul lui 371.09.
 
+În capturi, contul Magazinului central este 371000.
+
+![Nota de ieșire prin tranzit](screenshots/08b_transit_out_entry.png)
+
+![Nota de intrare prin tranzit](screenshots/08b_transit_in_entry.png)
+
 ### Pasul 9 — Factura de vânzare: doar venit și TVA
 
 *Facturare → Clienți → Facturi* → **Nou(ă)** → client „Client Demo SRL", produsul livrat,
@@ -457,14 +470,20 @@ iar serviciul (sau consumabilul) moștenește clasa de evaluare din categorie.
 
 ### Pasul 9c — Factura de avans din comanda de vânzare
 
-Firma are completat contul de plată în avans, 419 (secțiunea 5, punctul 9). Exemplu: comandă de
-1.000 lei + TVA 21%, avans 30%. *Vânzări* → comanda confirmată → **Crează factura** → **Plată în avans
-(procent)** → 30 → creați factura → **Confirmă**.
+Firma are completat contul de plată în avans, 419 (secțiunea 5, punctul 9). Exemplu: comandă de 2 buc. ×
+150 lei + TVA 21%, avans 30%. *Vânzări* → comanda confirmată → **Crează factura** → **Plată în avans
+(procent)** → 30 → creați factura → **Confirmă** → tabul **Elemente jurnal**.
 
-1. **Verificați factura de avans:** Dr 4111 363,00 / Cr 419 300,00 + Cr 4427 63,00. Avansul nu este pe 707.
-2. După livrare, creați din comandă factura finală și postați-o.
-3. **Verificați factura finală:** Cr 707 1.000,00; 419 se închide cu 300,00; 4427 are doar restul de
-   147,00; 4111 este 847,00.
+1. **Verificați factura de avans:** Dr 4111 108,90 / Cr 419 90,00 + Cr 4427 18,90. Avansul nu este pe 707.
+
+   ![Factura de avans, pe 419](screenshots/09c_down_payment_invoice.png)
+
+2. Creați din aceeași comandă factura finală și postați-o.
+3. **Verificați factura finală:** venitul este întreg pe 707, 300,00 lei; linia de avans închide 419 cu
+   90,00 lei (cu storno activ, credit −90,00, în roșu); TVA-ul rămas este 44,10 lei; 4111 este 254,10 lei.
+
+   ![Factura finală care închide avansul](screenshots/09c_final_invoice.png)
+
 4. Dacă firma este din România și nu are contul de avans, asistentul se oprește cu mesajul „Setați contul de
    avans al companiei…" și butonul **Mergi la configurare**. Factura nu se creează.
 
@@ -688,7 +707,7 @@ Observații:
 - [ ] costul de achiziție este pe jurnalul ales în document; recepția avea toată marfa în stoc sau partea livrată a fost tratată manual
 - [ ] setarea **Păstrează valoarea mișcării la recalcularea retroactivă** este bifată (Inventar → Configurare → Setări, blocul Evaluare)
 - [ ] după mutarea în trecut a unei recepții, valoarea livrărilor validate ulterior nu s-a schimbat și este egală cu suma din nota lor OBYC
-- [ ] după o factură de furnizor cu alt preț decât recepția (de la 20.0.1.0.19), factura are liniile de corecție, iar 408 pentru recepția respectivă are sold zero (Pasul 6c)
+- [ ] după o factură de furnizor cu alt preț decât recepția (de la 20.0.1.0.19), factura are liniile de corecție pentru cantitatea recepționată și nefacturată, iar 408 pentru recepția respectivă are sold zero (Pasul 6c)
 - [ ] recepția reevaluată de factură are o singură notă: în jurnalul de stoc nu există o notă „Valuation correction following a cost change” care repetă nota recepției
 - [ ] returul unei livrări directe (client → furnizor), cu storno activ, are Dr 607 −V / Cr 408 −V
 - [ ] matricea de reguli se modifică doar cu rolul Contabilitate: Administrator
@@ -868,10 +887,15 @@ cu:
 | `05_product_valuation_class.png` | produsul cu Clasă de evaluare (tab Contabilitate) |
 | `06_stock_move_obyc_entry.png` | nota recepției: Dr 371 / Cr 408, pe jurnalul ariei |
 | `11_vendor_bill_408.png` | factura de furnizor: Dr 408 + 4426 / Cr 401, linia de produs pe 408 (OBYC-001, Pasul 6b) |
+| `11b_vendor_bill_price_difference.png` | factura de furnizor cu diferență de preț: liniile de corecție Dr 371 / Cr 408 (Pasul 6c) |
 | `07_storno_return.png` | returul la furnizor cu storno: Dr 371 −500 / Cr 408 −500 |
 | `08_delivery_cogs_entry.png` | nota livrării: Dr 607 / Cr 371 (costul la livrare) |
+| `08b_transit_out_entry.png` | nota de ieșire prin tranzit: Dr 371.09 / Cr 371, 400 lei, pe aria care predă |
+| `08b_transit_in_entry.png` | nota de intrare prin tranzit: Dr 371.02 / Cr 371.09, aceeași valoare, pe aria care primește |
 | `09_sale_invoice_no_cogs.png` | factura de vânzare: Dr 4111 / Cr 707 + 4427, fără linii de cost |
 | `09b_service_invoice_no_area.png` | factura unui serviciu fără arie de evaluare: linia pe 704, contul de venit al categoriei |
+| `09c_down_payment_invoice.png` | factura de avans din comandă: Dr 4111 / Cr 419 + 4427 |
+| `09c_final_invoice.png` | factura finală: venitul pe 707, avansul închis pe 419 |
 | `10_landed_cost_entry.png` | nota costului de achiziție: Dr 371 / Cr contul liniei de cost |
 
 ## 11. Observații pentru manual
