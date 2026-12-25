@@ -213,6 +213,12 @@ msgid "Price Difference"
 msgstr ""
 
 #. module: deltatech_obyc
+#. odoo-python
+#: code:addons/deltatech_obyc/models/account_move_line.py:0
+msgid "Price difference: %(name)s"
+msgstr ""
+
+#. module: deltatech_obyc
 #: model:ir.model,name:deltatech_obyc.model_product_template
 msgid "Product"
 msgstr ""
@@ -247,6 +253,20 @@ msgstr ""
 #. module: deltatech_obyc
 #: model:ir.model.fields.selection,name:deltatech_obyc.selection__product_account_determination__transaction_key__return_to_supplier
 msgid "Return to Supplier"
+msgstr ""
+
+#. module: deltatech_obyc
+#. odoo-python
+#: code:addons/deltatech_obyc/wizard/sale_make_invoice_advance.py:0
+msgid ""
+"Set the down payment account of the company %(company)s (419) to create down "
+"payment invoices."
+msgstr ""
+
+#. module: deltatech_obyc
+#. odoo-python
+#: code:addons/deltatech_obyc/models/account_move_line.py:0
+msgid "Set the exchange difference accounts of the company %(company)s to post the invoice."
 msgstr ""
 
 #. module: deltatech_obyc

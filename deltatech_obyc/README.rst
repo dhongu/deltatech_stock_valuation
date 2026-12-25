@@ -566,10 +566,9 @@ manually.
     371.01
   - In (area of the receiving location): Source Account 371.09,
     Valuation Account 371.02; entry Dr 371.02 / Cr 371.09
-  - Not a validated route: in Odoo 20 the stock → transit move gets no
-    value, so these entries are expected to be posted at 0
-    (``readme/bugs.md``, OBYC-009). Do not use it for transfers between
-    valuation areas until OBYC-009 is fixed.
+  - The outgoing move is valued at the cost of the units moved, the
+    incoming move at the value of the outgoing one, so the transit
+    account is cleared
 
 **Table of contents**
 
@@ -638,6 +637,31 @@ Se reia la primul client care cere livrare directă prin stoc fără ruta
 
 Changelog
 =========
+
+20.0.1.0.19 (2026-12-25)
+------------------------
+
+- Account determination rules, valuation classes and account modifiers
+  are maintained by accounting administrators (Accounting:
+  Administrator); other internal users keep read access. Rules are
+  filtered by company.
+- Fix: the down payment wizard of the sale order works for products with
+  a valuation class. The down payment goes to the down payment account
+  of the company; a Romanian company without this account is sent to the
+  settings. The module now depends on ``sale_stock``.
+- Fix: a transfer between two valuation areas through the transit
+  location was posted at 0. The outgoing move is valued at the cost of
+  the units moved, the incoming move at the value of the outgoing one,
+  and the entry lines carry the area of the stock move.
+- Fix: a vendor bill with another price or exchange rate than the
+  receipt corrects the stock and clears the goods received not invoiced
+  account: price difference on stock, the part already delivered on the
+  expense account, exchange difference on the exchange accounts of the
+  company.
+- Fix: a stock move whose value changes after validation (for example by
+  a vendor bill) no longer gets its whole OBYC entry posted a second
+  time. Entries posted twice before this version are not corrected
+  automatically.
 
 20.0.1.0.18 (2026-11-24)
 ------------------------

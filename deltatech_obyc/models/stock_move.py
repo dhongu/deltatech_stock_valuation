@@ -113,6 +113,16 @@ class StockMove(models.Model):
         self.ensure_one()
         return bool(self.product_id._get_valuation_class() and self.company_id.valuation_keep_move_value)
 
+    def _update_accounting_entries(self):
+        """Nota OBYC a unei mișcări nu se rescrie când valoarea mișcării se schimbă.
+
+        Nucleul corectează nota cu diferența calculată din `_get_account_move_line_vals()`;
+        pentru OBYC metoda întoarce nota întreagă, deci corecția ar posta nota a doua oară.
+        Diferența de preț a facturii de furnizor are liniile ei pe factură
+        (`account.move._obyc_prepare_price_difference`)."""
+        other_moves = self.filtered(lambda m: not m.product_id._get_valuation_class())
+        return super(StockMove, other_moves)._update_accounting_entries()
+
     def _obyc_fill_dropship_value(self):
         for move in self.filtered(lambda m: m.product_id._get_valuation_class() and m.is_dropship and not m.value):
             move.value = move.sudo()._get_value()
@@ -127,6 +137,113 @@ class StockMove(models.Model):
                 move.value += move.value / previous_qty * correction_quantity
             else:
                 move._set_value()
+
+    def _is_obyc_transit_transfer(self):
+        """Mișcare dintr-o locație internă în tranzit sau din tranzit într-o locație internă,
+        pentru un produs cu clasă de evaluare."""
+        self.ensure_one()
+        if not self.product_id._get_valuation_class():
+            return False
+        return self._compute_transaction_key(raise_if_not_found=False) in (
+            "internal_transfer_out",
+            "internal_transfer_in",
+        )
+
+    def _get_obyc_transit_value(self):
+        """Valoarea unui transfer prin tranzit, indiferent de metoda de evaluare.
+
+        La sosire: valoarea mișcărilor de plecare (ce a ieșit dintr-o arie intră întreagă în
+        cealaltă); la plecare, sau fără mișcări de plecare: costul unităților mutate
+        (`_get_obyc_transit_cost_value`)."""
+        self.ensure_one()
+        if self._compute_transaction_key(raise_if_not_found=False) == "internal_transfer_in":
+            value = self._get_obyc_transit_value_from_origins()
+            if value is not None:
+                return value
+        return self._get_obyc_transit_cost_value()
+
+    def _get_obyc_transit_value_from_origins(self):
+        """Valoarea mărfii care sosește din tranzit; None dacă nu poate fi stabilită.
+
+        Întâi mișcările de plecare înlănțuite cu aceasta (`move_orig_ids`), proporțional cu
+        cantitatea primită. Dacă transferurile nu sunt înlănțuite (două transferuri introduse
+        separat), costul mediu al mărfii rămase în locația de tranzit: valoarea intrată minus
+        valoarea ieșită, împărțită la cantitatea rămasă."""
+        self.ensure_one()
+        quantity = sum(self.move_line_ids.mapped("quantity_product_uom"))
+        origins = self.move_orig_ids.filtered(lambda m: m.state == "done" and m.value and m.quantity)
+        origin_quantity = sum(origins.move_line_ids.mapped("quantity_product_uom"))
+        if origins and origin_quantity:
+            return sum(abs(move.value) for move in origins) / origin_quantity * quantity
+        transit = self.location_id
+        domain = [
+            ("product_id", "=", self.product_id.id),
+            ("company_id", "=", self.company_id.id),
+            ("state", "=", "done"),
+            ("id", "!=", self.id),
+        ]
+        incoming = self.search(domain + [("location_dest_id", "=", transit.id)])
+        outgoing = self.search(domain + [("location_id", "=", transit.id)])
+        transit_quantity = sum(incoming.move_line_ids.mapped("quantity_product_uom")) - sum(
+            outgoing.move_line_ids.mapped("quantity_product_uom")
+        )
+        # în 20 `value` e negativ pe ieșirile evaluate (ex. tranzit → furnizor)
+        transit_value = sum(abs(move.value) for move in incoming) - sum(abs(move.value) for move in outgoing)
+        if transit_quantity > 0 and transit_value:
+            return transit_value / transit_quantity * quantity
+        return None
+
+    def _get_obyc_transit_quantities(self):
+        """Cantitățile mutate, în UoM-ul produsului: (lot, cantitate) pe lot la produsele cu
+        evaluare pe lot, altfel o singură pereche (fără lot, cantitate totală)."""
+        self.ensure_one()
+        lines = self.move_line_ids
+        if not self.product_id.lot_valuated:
+            return [(self.env["stock.lot"], sum(lines.mapped("quantity_product_uom")))]
+        quantities = {}
+        for line in lines:
+            quantities[line.lot_id] = quantities.get(line.lot_id, 0.0) + line.quantity_product_uom
+        return list(quantities.items())
+
+    def _get_obyc_transit_area_price(self):
+        """Prețul pe aria de evaluare a mișcării (`deltatech_stock_valuation`), când produsul
+        îl folosește (categorie cu preț pe arie, cost mediu, fără evaluare pe lot); altfel None.
+        Punct de extensie pentru alte surse de preț."""
+        self.ensure_one()
+        category = self.product_id.categ_id
+        if "use_valuation_area_price" not in category._fields or not category.use_valuation_area_price:
+            return None
+        if self.product_id.lot_valuated or self.product_id.cost_method == "fifo":
+            return None
+        if self.location_id.usage != "internal":
+            return None
+        return self._get_valuation_area_price()
+
+    def _get_obyc_transit_cost_value(self):
+        """Costul unităților mutate, după metoda de evaluare a produsului:
+
+        - FIFO: costul următoarelor straturi de intrare (`_get_fifo_value`), pe lot la evaluarea pe lot;
+        - cost mediu cu evaluare pe lot: costul fiecărui lot;
+        - cost mediu cu preț pe aria de evaluare: prețul ariei din care pleacă marfa;
+        - altfel costul curent al produsului (cost standard sau mediu ponderat)."""
+        self.ensure_one()
+        product = self.product_id.with_company(self.company_id)
+        quantities = self._get_obyc_transit_quantities()
+        if product.cost_method == "fifo":
+            return sum(
+                product._get_fifo_value(quantity, lot=lot.with_company(self.company_id) or None)
+                for lot, quantity in quantities
+            )
+        if product.lot_valuated:
+            return sum(
+                (lot.with_company(self.company_id).standard_price if lot else product.standard_price) * quantity
+                for lot, quantity in quantities
+            )
+        quantity = sum(qty for _lot, qty in quantities)
+        area_price = self._get_obyc_transit_area_price()
+        if area_price is not None:
+            return area_price * quantity
+        return product.standard_price * quantity
 
     def _compute_transaction_key(self, raise_if_not_found=True):
         source_usage = self.location_id.usage
@@ -312,7 +429,7 @@ class StockMove(models.Model):
             # necesare evaluării (deltatech_stock_valuation); aria de evaluare se
             # completează prin compute-ul de pe account.move.line
             quantity = self._get_valued_qty()
-            if not quantity and self._is_obyc_reclassification():
+            if not quantity and (self._is_obyc_reclassification() or self._is_obyc_transit_transfer()):
                 quantity = sum(self.move_line_ids.mapped("quantity_product_uom"))
             vals_list = [
                 {
@@ -334,6 +451,14 @@ class StockMove(models.Model):
                     "product_uom_id": self.product_id.uom_id.id,
                 },
             ]
+
+            # aria mișcării se pune explicit: la crearea liniilor mișcarea de stoc nu e încă
+            # legată de notă (`account_move_id` se setează după creare), deci compute-ul de pe
+            # account.move.line nu o găsește și ar folosi aria implicită a companiei
+            valuation_area = self._get_valuation_area(raise_if_not_found=False)
+            if valuation_area:
+                for vals in vals_list:
+                    vals["valuation_area_id"] = valuation_area.id
 
         if self._is_storno_return():
             # transformare în storno (roșu): nota „neagră" de retur (Dr A / Cr B)
@@ -367,6 +492,12 @@ class StockMove(models.Model):
             lambda m: m._should_create_account_move() and m._is_obyc_reclassification()
         )
         reclassification_moves._set_obyc_reclassification_value()
+        # transferul prin locația de tranzit nu e nici intrare, nici ieșire în nucleu (`_set_value`
+        # nu îl atinge), deci `value` rămâne gol, iar nota OBYC ar fi postată pe zero
+        for move in self.filtered(
+            lambda m: not m.value and m._should_create_account_move() and m._is_obyc_transit_transfer()
+        ):
+            move.value = move._get_obyc_transit_value()
         result = self.env["account.move"]
         default_moves = self.browse()
         by_journal = {}

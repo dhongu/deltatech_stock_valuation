@@ -39,7 +39,9 @@ validare și nu se rescriu, de aceea, pentru produsele cu clasă de evaluare, va
 deja validate rămâne cea din momentul validării (ca în versiunile anterioare), cât timp setarea
 companiei **Păstrează valoarea mișcării la recalcularea retroactivă** este bifată (implicit).
 **Intrarea** reevaluată (factură de furnizor cu alt preț, cantitate editată pe o recepție validată)
-își schimbă însă valoarea **fără notă OBYC** pentru diferență — vezi secțiunea 9.
+își schimbă valoarea; nota OBYC a recepției nu se rescrie. La factura de furnizor cu alt preț,
+diferența se înregistrează prin liniile de corecție de pe factură (secțiunea 6). La cantitatea
+editată pe o recepție validată, diferența rămâne **fără notă** — vezi secțiunea 9.
 
 ## 2. Bază legală și context
 
@@ -73,20 +75,20 @@ companiei **Păstrează valoarea mișcării la recalcularea retroactivă** este 
 ## 3. Utilizatori și roluri
 
 - **Contabil** — definește clasele de evaluare, modificatorii de cont și matricea de reguli;
-  verifică notele generate și face notele manuale (închiderea lunii, inventar, diferențe de preț —
+  verifică notele generate și face notele manuale (închiderea lunii, inventar —
   secțiunile 6 și 9).
 - **Gestionar / operator depozit** — validează recepții, livrări, retururi; nu configurează nimic,
   dar notele se generează la validarea documentelor lui.
 - **Operator facturare** — emite facturile de vânzare; vede că factura nu mai conține liniile de cost.
 
-**Atenție la drepturi:** modulul nu restrânge configurarea la contabil — clasele de evaluare,
-modificatorii de cont și matricea de reguli pot fi create și modificate de orice utilizator intern,
-iar meniul **Configurare determinare cont** nu are restricție de grup. Dacă matricea trebuie
-protejată, restricționați manual meniul sau drepturile de acces (de exemplu la grupul
-Contabilitate: Contabil).
+**Drepturi (de la versiunea 20.0.1.0.19):** clasele de evaluare, modificatorii de cont și matricea de reguli
+se creează și se modifică doar cu rolul **Contabilitate: Administrator** (administratorul contabil);
+ceilalți utilizatori interni le pot doar citi, cât le trebuie la validarea documentelor. Meniul
+**Configurare determinare cont** este vizibil doar pentru acest rol, iar regulile se văd doar pentru
+companiile active ale utilizatorului.
 
 Roluri recomandate pentru testare:
-- Administrator funcțional (Inventar: Administrator, Contabilitate: Contabil) — configurarea din
+- Administrator funcțional (Inventar: Administrator, Contabilitate: Administrator) — configurarea din
   secțiunea 5; câmpul **Clasă de evaluare** de pe produs e vizibil doar utilizatorilor cu drepturi
   contabile;
 - Utilizator operațional (Inventar: Utilizator) — recepția, livrarea, returul;
@@ -240,14 +242,29 @@ Date minime pentru demo:
    evaluează la valoarea justă (pct. 75 alin. (1) lit. d)); verificați costul produsului înainte de
    ajustare. Imputarea și TVA-ul lipsurilor se fac manual (secțiunea 6, „Note de monografie").
 
-   **Transfer între arii de evaluare.** Transferul direct între locații interne din arii diferite
-   este blocat (secțiunea 9). Cheile **Ieșire transfer intern** (gestiune → tranzit) și **Intrare
-   transfer intern** (tranzit → gestiune) există în listă, dar ruta prin locația de tranzit **nu
-   este o soluție validată**: în Odoo 20 mișcarea gestiune → tranzit nu primește valoare, deci nota
-   OBYC ar ieși cu valoare și cantitate 0 (OBYC-009, secțiunea 9). Nu configurați această rută la
-   client până la rezolvarea OBYC-009; transferurile între arii se stabilesc cu contabilul.
+   **Transfer între arii prin tranzit.** Transferul direct între locații interne din arii diferite
+   este blocat (secțiunea 9). Se folosește ruta prin locația de tranzit a companiei, cu două reguli
+   (de exemplu 371.01 Magazin central, 371.02 Depozit, 371.09 Mărfuri în tranzit între gestiuni):
+
+   | Cheie de tranzacție | Arie | Cont sursă | Cont destinație | Cont de evaluare | Nota rezultată |
+   |---|---|---|---|---|---|
+   | Ieșire transfer intern (gestiune → tranzit) | Magazin central | — | 371.09 | 371.01 | Dr 371.09 / Cr 371.01 |
+   | Intrare transfer intern (tranzit → gestiune) | Depozit | 371.09 | — | 371.02 | Dr 371.02 / Cr 371.09 |
+
+   De la versiunea 20.0.1.0.19, plecarea se evaluează la costul unităților mutate, după metoda produsului
+   (FIFO: următoarele straturi de cost; evaluare pe lot: costul lotului; preț pe aria de evaluare:
+   prețul ariei din care pleacă marfa; altfel costul curent), iar sosirea la valoarea plecării. Astfel
+   371.09 se stinge, chiar dacă între cele două transferuri costul produsului s-a schimbat.
 7. **Storno:** *Facturare (sau Contabilitate) → Configurare → Setări*, blocul **Contabilitate
    storno** → verificați că **Contabilitate storno** este bifat (la firmele RO este bifat implicit).
+8. **Diferențe de preț și de curs la factura de furnizor** (de la versiunea 20.0.1.0.19): verificați că firma
+   are completate conturile de **diferențe de curs** (câștig 765, pierdere 665) în setările de
+   contabilitate; fără ele, factura în valută cu diferență de curs nu se postează. Opțional, creați
+   regula **Diferență de preț la recepție stoc** (clasă + arie), cu Contul de evaluare 371/30x și
+   Contul sursă 408; fără ea se folosește regula **Recepție stoc de la furnizor**.
+9. **Contul de avans al firmei** (de la versiunea 20.0.1.0.19): completați în setările de contabilitate
+   contul de plată în avans cu 419 (4191). Fără el, la firmele din România factura de avans din
+   comanda de vânzare nu se creează pentru produsele cu clasă de evaluare.
 8. **Valoarea mișcărilor validate:** *Inventar → Configurare → Setări*, blocul **Evaluare** →
    lăsați bifat **Păstrează valoarea mișcării la recalcularea retroactivă** (implicit bifat, din
    `deltatech_valuation_area`). Bifat: ieșirile validate ale produselor cu clasă de evaluare
@@ -468,13 +485,21 @@ Cr 711; lipsuri Dr 607 / Cr 371, Dr 601 / Cr 301, respectiv Dr 711 / Cr 345. Res
   fiscal, art. 25 alin. (4) lit. c)), cu excepțiile prevăzute acolo.
 
 **Diferențe de preț și de curs între recepție și factura de furnizor.** Recepția se înregistrează
-la prețul comenzii, factura de furnizor la prețul și cursul ei. OBYC nu generează note de
-diferență (cheile **Diferență de preț** nu sunt folosite), deci diferența rămâne în sold pe 408.
-Regularizarea se face **manual**:
-- diferența de preț: Dr/Cr 371 față de 408 pentru partea încă în stoc și Dr/Cr 607 (711 la
-  produse finite) față de 408 pentru partea deja vândută (exemplul numeric la secțiunea 9);
-- diferența de curs pe 408 (achiziții în valută): Dr 665 / Cr 408 (pierdere) sau Dr 408 / Cr 765
-  (câștig).
+la prețul comenzii, factura de furnizor la prețul și cursul ei. De la versiunea 20.0.1.0.19, postarea
+facturii adaugă singură liniile de corecție, vizibile în tabul **Elemente jurnal**:
+
+| Situație | Nota de corecție |
+|---|---|
+| diferență de preț, marfa în stoc | Dr 371/30x / Cr 408 (storno la diferență negativă) |
+| cantitatea deja ieșită | Dr cheltuiala regulii **Livrare stoc** (607 la mărfuri; 711 la produse finite) / Cr 371/30x, pentru partea ieșită |
+| diferență de curs, pierdere | Dr 665 / Cr 408 |
+| diferență de curs, câștig | Dr 408 / Cr 765 |
+
+Stocul nu se corectează pentru diferența de curs: este element nemonetar și rămâne la cursul de la
+recepție. Valoarea recepției și costul mediu urmează prețul facturii. Liniile dispar la
+**Resetează la ciornă**. Rămân **manuale** notele de credit de la furnizor pentru reducere de preț și
+facturile postate înainte de 20.0.1.0.19. La acestea din urmă verificați și dacă recepția nu are o a doua
+notă, „Valuation correction following a cost change”, pentru aceeași valoare (secțiunea 9).
 
 Observații:
 - **Livrarea directă (dropship)** generează notă cu valoare: mișcarea furnizor → client se
@@ -549,7 +574,7 @@ Observații:
   cu clasă de evaluare; valoarea lor rămâne egală cu nota OBYC. **Recepția** însă se reevaluează:
   de exemplu, o factură de furnizor la 120 lei/buc. pentru recepția de 10 buc. × 100 lei ridică
   valoarea recepției la 1.200 lei, în timp ce nota OBYC a recepției rămâne Dr 371 / Cr 408 =
-  1.000 lei. Diferența de 200 lei nu se înregistrează automat (secțiunea 9).
+  1.000 lei. Diferența de 200 lei se înregistrează prin liniile de corecție de pe factură.
 - **TVA aferentă facturilor nesosite** nu este tratată de OBYC. Dacă firma înregistrează manual
   Dr 4428 / Cr 408 la recepție, la sosirea facturii trebuie înregistrat tot manual Dr 408 /
   Cr 4428, pentru că Odoo pune TVA-ul facturii direct pe 4426.
@@ -562,6 +587,7 @@ Observații:
 | `stock_account` | evaluarea în timp real; OBYC înlocuiește conturile notelor de stoc pentru produsele cu clasă |
 | `stock_landed_costs` | costurile de achiziție; OBYC dă contul de stoc prin cheia **Costuri Adiționale Stoc** |
 | `purchase_stock` | recepțiile din comenzi de achiziție |
+| `sale_stock` | factura de avans din comanda de vânzare, pe contul de avans al firmei (419) |
 | `deltatech_stock_valuation` | (opțional) evaluarea cantitativ-valorică pe arie, construită din liniile notelor OBYC |
 | `account` (storno) | înregistrarea în roșu a retururilor |
 | Jurnalul de TVA / D300 (`l10n_ro`) | D300 se calculează din grilele fiscale (tag-urile de taxă) ale elementelor de jurnal, nu din soldul 4427; OBYC nu schimbă taxele, iar o notă manuală pe 4427 ajunge în D300 doar dacă are tag-urile puse (OBYC-002) |
@@ -583,12 +609,11 @@ Observații:
 - veniturile pentru livrările nefacturate la sfârșit de lună (418), consignația și facturile
   emise înainte de livrare (secțiunea 9);
 - alegerea contului de pe linia de cost la costurile de achiziție și tratarea părții deja livrate;
-- nota pentru diferența de valoare a unei recepții reevaluate (factură de furnizor cu alt preț,
-  cantitate editată) și regularizarea diferențelor de preț și de curs rămase pe 408;
+- nota pentru diferența de valoare a unei recepții cu cantitatea editată după validare și
+  regularizarea diferențelor rămase pe 408 din facturile postate înainte de 20.0.1.0.19;
 - imputarea lipsurilor, ajustarea TVA și impozitul pe profit la inventar;
 - reconcilierea lunară a soldului contului de stoc pe arie (secțiunea 8);
-- corecția facturilor postate înainte de versiunea 20.0.1.0.5 (secțiunea 9, OBYC-001);
-- restricționarea drepturilor de modificare a matricei (secțiunea 3).
+- corecția facturilor postate înainte de versiunea 20.0.1.0.5 (secțiunea 9, OBYC-001).
 
 ## 8. Verificări pentru consultant
 
@@ -615,13 +640,14 @@ Observații:
 - [ ] costul de achiziție este pe jurnalul ales în document; recepția avea toată marfa în stoc sau partea livrată a fost tratată manual
 - [ ] setarea **Păstrează valoarea mișcării la recalcularea retroactivă** este bifată (Inventar → Configurare → Setări, blocul Evaluare)
 - [ ] după mutarea în trecut a unei recepții, valoarea livrărilor validate ulterior nu s-a schimbat și este egală cu suma din nota lor OBYC
-- [ ] după o factură de furnizor cu alt preț decât recepția, diferența a fost înregistrată manual (în stoc → 371, livrat → 607/711); soldul 371 = valoarea stocului din Odoo minus partea din diferență aferentă cantității deja livrate (aceasta rămâne în valoarea din Odoo, fiindcă ieșirile validate nu se reevaluează)
+- [ ] după o factură de furnizor cu alt preț decât recepția (de la 20.0.1.0.19), factura are liniile de corecție, 408 pentru recepția respectivă are sold zero, iar recepția are o singură notă
 - [ ] returul unei livrări directe (client → furnizor), cu storno activ, are Dr 607 −V / Cr 408 −V
-- [ ] drepturile de modificare a matricei de reguli sunt restrânse, dacă politica firmei o cere
+- [ ] matricea de reguli se modifică doar cu rolul Contabilitate: Administrator
+- [ ] firma are contul de plată în avans 419; factura de avans: Dr 4111 / Cr 419 + 4427; factura finală închide 419 și TVA-ul avansului
 - [ ] lipsurile de inventar: imputarea (Dr 4282 / 461 = Cr 7581, fără TVA) și ajustarea TVA (Dr 635 = Cr 4426) sunt înregistrate manual
 - [ ] **lunar:** soldul 408 = recepțiile nefacturate; analitic pe furnizor / recepție, fără solduri rămase din diferențe de preț sau de curs
 - [ ] **lunar:** livrările nefacturate la sfârșitul lunii au fie factura cu data contabilă în luna livrării, fie nota pe 418 cu tag-uri D300 și inversare pe 1 a lunii următoare (OBYC-002), nu pe amândouă; TVA colectată din D300 se reconciliază cu rulajul creditor al lui 4427
-- [ ] nu se folosesc transferuri între arii prin locația de tranzit (OBYC-009)
+- [ ] transferul între arii prin tranzit: ambele note au valoare, nu 0, iar 371.09 se stinge
 - [ ] **lunar:** soldul contului de stoc (371, 301, 345) **pe arie** este reconciliat cu valoarea stocului ariei (procedura de mai jos)
 
 **Reconcilierea lunară a contului de stoc pe arie** (la închiderea fiecărei luni, înainte de
@@ -642,9 +668,9 @@ blocarea perioadei):
    (nu pe arie) și se vede doar la data curentă, deci rulați controlul în prima zi a lunii următoare,
    înainte de alte mișcări, și explicați diferențele de cost între arii.
 3. **Diferențe:** o diferență între soldul ariei și valoarea stocului ei are de regulă una dintre
-   cauzele: recepție reevaluată fără notă (diferența de preț, secțiunea 9), cost de achiziție pe
+   cauzele: recepție cu cantitatea editată după validare (fără notă), cost de achiziție pe
    marfă parțial livrată, note de stoc validate în altă lună decât mișcarea, facturi postate înainte
-   de 20.0.1.0.5 (OBYC-001), transferuri între arii (OBYC-009) sau note manuale pe 371 fără produs
+   de 20.0.1.0.5 (OBYC-001), transferuri între arii postate cu 0 înainte de 20.0.1.0.19 (OBYC-009) sau note manuale pe 371 fără produs
    și arie. Documentați diferența și corectați-o prin notă contabilă cu produs, cantitate și arie.
 4. Arhivați balanța pe arie și raportul folosit, ca anexă la închiderea lunii.
 
@@ -655,8 +681,10 @@ blocarea perioadei):
 | „Nu s-a găsit nicio regulă de determinare a contului pentru cheia de tranzacție '…', modificatorul de cont '…', clasa de evaluare '…', zona de evaluare '…' și compania '…'." | nu există regulă pentru combinația exactă (adesea: tipul de operațiune are modificator, iar regula nu; la facturi: lipsește regula **Venituri** sau **Recepție stoc de la furnizor** pentru aria liniei) | butonul **Mergi la configurare** deschide lista de reguli; la **Nou(ă)** condițiile vin precompletate — adăugați conturile și salvați |
 | „Cheia de tranzacție nu a putut fi determinată pentru mișcarea de la … la …." (tipurile tehnice ale locațiilor, de exemplu `transit` și `customer`) | mișcare între tipuri de locații pe care modulul nu le cunoaște (de exemplu tranzit → client) | refaceți fluxul prin locații interne sau cereți extinderea cheilor |
 | „Aria de evaluare nu este definită" | compania folosește arii de evaluare, dar nici compania, nici depozitul, nici locația nu au arie; pe facturi, mesajul apare doar la produsele stocabile (serviciile și consumabilele se confirmă fără arie, Pasul 9b) | completați aria pe companie, depozit sau locație |
-| „Locațiile sursă și destinație trebuie să aibă aceeași arie de evaluare pentru mișcările interne." | transfer intern între locații din arii diferite | păstrați sursa și destinația în aceeași arie; ruta prin tranzit **nu** este o soluție validată (OBYC-009) — transferurile între arii se stabilesc cu contabilul |
-| „Cheia de tranzacție nu este definită. Setați-o în context." | un flux standard cere conturile unui produs cu clasă de evaluare fără să treacă prin OBYC (de exemplu asistentul de factură de avans, OBYC-008, sau cel de venituri angajate, OBYC-002) | semnalați fluxul echipei de dezvoltare; temporar, procesați produsul fără clasă |
+| „Locațiile sursă și destinație trebuie să aibă aceeași arie de evaluare pentru mișcările interne." | transfer intern între locații din arii diferite | folosiți un transfer prin tranzit (cheile **Ieșire / Intrare transfer intern**, secțiunea 5) |
+| „Setați contul de avans al companiei … (419) pentru a crea facturi de avans." | firmă din România fără cont de avans, comandă cu produse cu clasă de evaluare | **Mergi la configurare** → completați contul de plată în avans cu 419 (secțiunea 5, punctul 9) |
+| „Setați conturile de diferențe de curs ale companiei … pentru a posta factura." | factură de furnizor în valută cu diferență de curs, fără conturile 765 / 665 pe companie | completați conturile (secțiunea 5, punctul 8) și postați din nou factura |
+| „Cheia de tranzacție nu este definită. Setați-o în context." | un flux standard cere conturile unui produs cu clasă de evaluare fără să treacă prin OBYC (de exemplu asistentul de venituri angajate, OBYC-002) | semnalați fluxul echipei de dezvoltare; temporar, procesați produsul fără clasă |
 
 **Limitări cunoscute** (detaliate în `readme/bugs.md`; nu sunt funcționalități):
 
@@ -711,9 +739,8 @@ blocarea perioadei):
   înainte de livrare înregistrează venitul pe 707, deși ar trebui tratată ca avans (Dr 4111 /
   Cr 419 + 4427; TVA exigibilă la emiterea facturii, art. 282 alin. (2) lit. a)). Recomandarea
   standard este factura de avans până la livrare; dacă factura finală deduce avansul, Odoo stinge
-  singur 419 și TVA-ul avansului, **fără** notă manuală. Atenție însă la OBYC-008: asistentul de
-  factură de avans se oprește, după cod, pe comenzile cu produse cu clasă de evaluare — testați pe
-  o comandă înainte de a recomanda fluxul. Nota Dr 419 = Cr 707 (701), fără TVA nou, se face doar
+  singur 419 și TVA-ul avansului, **fără** notă manuală (asistentul funcționează pentru produsele cu
+  clasă de la versiunea 20.0.1.0.19, OBYC-008). Nota Dr 419 = Cr 707 (701), fără TVA nou, se face doar
   când o factură integrală postată înainte de livrare a fost reclasificată manual pe 419; OMFP
   pct. 311^1 vorbește de sume încasate, pentru facturile neîncasate aceasta este practica uzuală,
   de confirmat cu contabilul.
@@ -739,16 +766,18 @@ blocarea perioadei):
   tehnică a modulului respectă convenția din secțiunea 4. Nu este defect: inversarea storno a
   retururilor se aplică și produselor fără clasă de evaluare (retururile se înregistrează în roșu
   la toate produsele firmelor cu storno).
-- **OBYC-008 — facturile de avans din comandă (dedus din cod, netestat).** Asistentul de factură de
-  avans din comanda de vânzare (avans procentual sau sumă fixă) cere conturile produsului de pe
-  comandă fără cheie de tranzacție, deci pe comenzile cu produse cu clasă de evaluare se oprește
-  cu „Cheia de tranzacție nu este definită". Testați pe baza clientului înainte de a folosi fluxul
-  OBYC-004.
-- **OBYC-009 — transfer prin tranzit cu valoare 0 (dedus din cod, netestat).** În Odoo 20 locația
-  de tranzit a companiei este evaluată, deci mișcarea gestiune → tranzit nu este nici intrare, nici
-  ieșire: nu primește valoare, iar nota OBYC a cheii **Ieșire transfer intern** ar ieși cu valoare
-  și cantitate 0, deși pare postată. Ruta prin tranzit **nu** este o soluție validată pentru
-  transferurile între arii; nu o configurați la client.
+- **OBYC-008 — reparat în 20.0.1.0.19.** Asistentul de factură de avans din comanda de vânzare (procent sau
+  sumă fixă) funcționează și pentru produsele cu clasă de evaluare. Avansul merge pe contul de avans
+  al firmei, iar factura finală îl închide împreună cu TVA. Fără acest cont, la firmele din România
+  asistentul se oprește și trimite la setări; la celelalte firme avansul merge pe contul de venit din
+  regula **Venituri**, ca la produsele standard Odoo.
+- **OBYC-009 — reparat în 20.0.1.0.19.** Transferul între arii prin tranzit este evaluat (secțiunea 5). Notele
+  postate înainte cu valoare 0 nu se corectează automat.
+- **OBYC-014 — reparat în 20.0.1.0.19.** Înainte, factura de furnizor cu alt preț lăsa diferența pe 408, iar pe
+  versiunile Odoo 20 care corectează notele de stoc la schimbarea valorii, nota recepției era postată a
+  doua oară, integral. După actualizare, căutați în jurnalul de stoc al companiei notele cu referința
+  „Valuation correction following a cost change on: …” ale produselor cu clasă de evaluare și
+  stornați-le pe cele care repetă nota recepției, apoi regularizați diferența rămasă pe 408.
 - **Setarea de păstrare a valorii debifată.** Dacă **Păstrează valoarea mișcării la recalcularea
   retroactivă** este debifată, recalcularea standard Odoo 20 rescrie valoarea livrărilor deja
   validate, dar notele OBYC postate rămân neschimbate: valoarea stocului și soldul 371 se pot
@@ -810,7 +839,7 @@ cu:
 - Tabelul cu **convenția de citire a conturilor** (secțiunea 4) este esențial: numele câmpurilor
   („sursă", „destinație") nu spun singure ce cont se debitează, iar pe facturi contul se alege
   după tipul documentului.
-- Limitările **OBYC-001…OBYC-009** trebuie prezentate ca atare, cu procedura manuală, până la
+- Limitările încă deschise din lista **OBYC-001…OBYC-009** trebuie prezentate ca atare, cu procedura manuală, până la
   rezolvarea lor; reverificați `readme/bugs.md` înainte de fiecare ediție a manualului (OBYC-001
   este reparat, dar procedura de corecție a facturilor vechi rămâne utilă la migrări).
 - Procedura de închidere a lunii pentru livrat nefacturat (OBYC-002, varianta (b)) cere tag-urile
