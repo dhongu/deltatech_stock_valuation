@@ -1,7 +1,7 @@
 # © 2026 Deltatech
 # See README.rst file on addons root folder for license details
 
-from odoo import models
+from odoo import fields, models
 
 
 class AccountMove(models.Model):
@@ -37,7 +37,11 @@ class AccountMove(models.Model):
         """
         if self.env.context.get("move_reverse_cancel"):
             return super()._post(soft=soft)
-        corrections = self._obyc_prepare_price_difference()
+        # doar facturile postate acum: cele cu dată viitoare rămân ciorne la `soft`, iar cron-ul
+        # apelează din nou `_post` la data lor
+        today = fields.Date.context_today(self)
+        to_post = self.filtered(lambda m: m.state == "draft" and not (soft and m.date and m.date > today))
+        corrections = to_post._obyc_prepare_price_difference()
         res = super()._post(soft=soft)
         self._obyc_align_received_moves(corrections)
         return res

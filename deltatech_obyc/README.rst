@@ -657,7 +657,8 @@ Changelog
   receipt corrects the stock and clears the goods received not invoiced
   account: price difference on stock, the part already delivered on the
   expense account, exchange difference on the exchange accounts of the
-  company.
+  company. A bill with a future accounting date is corrected when it is
+  posted at its date.
 - Fix: a stock move whose value changes after validation (for example by
   a vendor bill) no longer gets its whole OBYC entry posted a second
   time. Entries posted twice before this version are not corrected

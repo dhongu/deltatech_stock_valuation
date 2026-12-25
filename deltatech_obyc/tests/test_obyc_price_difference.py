@@ -36,6 +36,12 @@ class TestObycPriceDifference(TestObycEntries):
             }
         )
 
+        # istoricul costului inițial e mutat în trecut: creat în aceeași secundă cu recepția,
+        # recalcularea costului mediu l-ar putea citi după ea
+        cls.env["product.value"].search([("product_id", "=", cls.product.id)]).date = fields.Datetime.now() - timedelta(
+            days=1
+        )
+
     def _purchase(self, qty, price, currency=None):
         order = self.env["purchase.order"].create(
             {
@@ -166,6 +172,25 @@ class TestObycPriceDifference(TestObycEntries):
         self.assertTrue(bill.line_ids.filtered(lambda aml: aml.display_type == "cogs"))
         bill.button_draft()
         self.assertFalse(bill.line_ids.filtered(lambda aml: aml.display_type == "cogs"))
+
+    def test_future_bill_is_corrected_only_when_posted(self):
+        """Factura cu dată viitoare rămâne ciornă la `soft`; corecția apare o singură dată, la postare."""
+        order = self._purchase(10.0, 100.0)
+        self._receive(order)
+        bill = self._bill(order, 110.0)
+        bill.date = fields.Date.today() + timedelta(days=5)
+        bill._post(soft=True)
+        self.assertEqual(bill.state, "draft")
+        self.assertFalse(bill.line_ids.filtered(lambda aml: aml.display_type == "cogs"))
+        self.assertEqual(order.picking_ids.move_ids.value, 1000.0)
+
+        bill.date = fields.Date.today()
+        bill._post(soft=True)
+        self.assertEqual(bill.state, "posted")
+        self.assertEqual(len(bill.line_ids.filtered(lambda aml: aml.display_type == "cogs")), 2)
+        self.assertEqual(order.picking_ids.move_ids.value, 1100.0)
+        self.assertEqual(self._balance(self.account_src), 0.0)
+        self.assertEqual(self._balance(self.account_valuation), 1100.0)
 
     def test_same_price_no_correction(self):
         order = self._purchase(10.0, 100.0)
