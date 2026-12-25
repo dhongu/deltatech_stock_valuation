@@ -43,7 +43,7 @@ Review date: 2026-10-01. Target version: Odoo 20.
 
 ## OBYC-004 — P3: A full invoice issued before delivery is booked as revenue, not as an advance
 
-- **Status:** Open (accounting policy limitation, not a defect of the module). Priority lowered from P2 on 2026-10-01: the core books the same way for any product, and the standard solution is the down payment invoice (Dr 4111 / Cr 419 + 4427), which the final invoice clears; its OBYC blocker is tracked separately as OBYC-008.
+- **Status:** Open (accounting policy limitation, not a defect of the module). Priority lowered from P2 on 2026-10-01: the core books the same way for any product, and the standard solution is the down payment invoice (Dr 4111 / Cr 419 + 4427), which the final invoice clears; its OBYC blocker (OBYC-008) is fixed in 20.0.1.0.19.
 - **Location:** No implementation; the revenue line uses the `stock_income` rule regardless of the delivery.
 - **Trigger:** Post a full customer invoice (not a down payment) before the goods are delivered and before control is transferred.
 - **Actual behavior:** The invoice credits 707/701.
@@ -84,7 +84,7 @@ Review date: 2026-10-01. Target version: Odoo 20.
 
 ## OBYC-008 — P2: The down payment wizard probably fails on orders with OBYC products
 
-- **Status:** Open (checked in the 20.0 code on 2026-10-01, not verified by a test).
+- **Status:** Fixed in 20.0.1.0.19 (`wizard/sale_make_invoice_advance.py`, `tests/test_sale_down_payment.py`).
 - **Location:** `sale/wizard/sale_make_invoice_advance.py`: the account of each down payment line is `base_line["account_id"] or self._get_down_payment_account(base_line["product_id"])` (line 211); `_get_down_payment_account()` (lines 279–287) calls `get_product_accounts()` without a transaction key. The base lines come from the order lines (`sale.order.line` has no `account_id`, so the first operand is empty) and keep the product of the order line (`account.tax._reduce_base_lines_with_grouping_function()`). `models/product_template.py`, `_get_product_accounts()` (line 24), raises when the context has no `transaction_key`.
 - **Trigger:** Create a down payment invoice from a sale order with products that have an OBYC valuation class.
 - **Expected failure:** "Transaction key is not defined", raised by `_get_product_accounts()` when the context has no `transaction_key`.
@@ -94,7 +94,7 @@ Review date: 2026-10-01. Target version: Odoo 20.
 
 ## OBYC-009 — P2: Transfers through the transit location may be posted at 0
 
-- **Status:** Open (checked in the 20.0 code on 2026-10-01, not verified by a test). The transit route is not a validated workaround for transfers between areas and the consultant sheet does not recommend it.
+- **Status:** Fixed in 20.0.1.0.19 (`models/stock_move.py`, `_get_obyc_transit_value()`; tests in `tests/test_obyc_entries.py`).
 - **Location:** `models/stock_move.py`, `_get_account_move_line_vals()` (uses `self.value` and `_get_valued_qty()`).
 - **Trigger:** An internal transfer between two valuation areas through the transit location, with rules for `internal_transfer_out` / `internal_transfer_in`.
 - **Expected failure (20.0 code):** the company transit location is valued (`stock_account/models/stock_location.py`, `_should_be_valued()`, lines 30–35: usage `internal` or `transit` of the company), so a stock → transit move (and transit → stock) is neither `is_in` nor `is_out` (`stock_account/models/stock_move.py`, `_get_in_move_lines()` / `_get_out_move_lines()`, lines 622–680). `_action_done()` calls `_set_value()` only for `is_out` and `is_in or is_dropship` moves (lines 248–254), and `_set_value()` itself skips the other moves (lines 389–403); `_get_valued_qty()` returns 0 for them (lines 534–548). `_create_account_move()` is still called for all moves (line 256), and `_should_create_account_move()` of this module accepts the move because the location pair has a transaction key, so the OBYC entry is posted with value and quantity 0.

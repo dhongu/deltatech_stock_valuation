@@ -37,6 +37,10 @@ class TestObycScreenshots(AccountTestInvoicingCommon, ScreenshotCase or object):
     screenshots_module = "deltatech_obyc"
 
     @classmethod
+    def get_default_groups(cls):
+        return super().get_default_groups() | cls.env.ref("sales_team.group_sale_manager")
+
+    @classmethod
     @AccountTestInvoicingCommon.setup_country("ro")
     def setUpClass(cls):
         if ScreenshotCase is None:
@@ -176,6 +180,39 @@ class TestObycScreenshots(AccountTestInvoicingCommon, ScreenshotCase or object):
         #     regulii de recepție, care stinge 408 (OBYC-001): Dr 408 + Dr 4426 / Cr 401
         cls.vendor_bill = cls._make_vendor_bill(qty=10.0, price=100.0)
 
+        # 1c) Transfer între arii prin locația de tranzit (Pasul 8b): ieșire din Magazin central
+        #    către tranzit (Dr 371.09 / Cr 371.00) și intrare în Depozit (Dr 371.02 / Cr 371.09)
+        cls.account_transit = cls._get_or_create_account("371090", "Mărfuri în tranzit între gestiuni")
+        cls.account_valuation2 = cls._get_or_create_account("371020", "Mărfuri - Depozit")
+        cls.valuation_area2 = env["valuation.area"].create(
+            {"name": "Depozit", "code": "DEP", "company_id": company.id, "stock_journal_id": cls.stock_journal.id}
+        )
+        warehouse2 = env["stock.warehouse"].create(
+            {"name": "Depozit secundar", "code": "DEP", "company_id": company.id}
+        )
+        warehouse2.valuation_area_id = cls.valuation_area2
+        for key, area, valuation, src, dest in [
+            ("internal_transfer_out", cls.valuation_area, cls.account_valuation, False, cls.account_transit),
+            ("internal_transfer_in", cls.valuation_area2, cls.account_valuation2, cls.account_transit, False),
+        ]:
+            det.create(
+                {
+                    "transaction_key": key,
+                    "valuation_class_id": cls.valuation_class.id,
+                    "valuation_area_id": area.id,
+                    "company_id": company.id,
+                    "acc_src_id": src and src.id,
+                    "acc_dest_id": dest and dest.id,
+                    "acc_valuation_id": valuation.id,
+                }
+            )
+        transit = company.internal_transit_location_id
+        internal_type = cls.stock_location.warehouse_id.int_type_id
+        cls.transit_out_picking = cls._make_picking(internal_type, cls.stock_location, transit, 4.0, cls.supplier)
+        cls.move_transit_out = cls.transit_out_picking.move_ids.account_move_id[:1]
+        cls.transit_in_picking = cls._make_picking(internal_type, transit, warehouse2.lot_stock_id, 4.0, cls.supplier)
+        cls.move_transit_in = cls.transit_in_picking.move_ids.account_move_id[:1]
+
         # 2) Retur la furnizor cu Storno activ → aceleași conturi, sume negative (roșu)
         cls.move_storno = cls._make_storno_return(cls.receipt_picking, qty=5.0)
 
@@ -210,6 +247,16 @@ class TestObycScreenshots(AccountTestInvoicingCommon, ScreenshotCase or object):
         cls.service_invoice = cls._make_sale_invoice(qty=1.0, price=100.0, product=cls.service)
         company.valuation_area_id = cls.valuation_area
 
+        # 7) Factura de furnizor cu diferență de preț (Pasul 6c, OBYC-014): recepție din comandă
+        #    la 100 lei, factură la 110 lei → linii de corecție Dr 371 / Cr 408
+        cls.price_diff_bill = cls._make_price_difference_bill(qty=10.0, order_price=100.0, bill_price=110.0)
+
+        # 8) Avans din comanda de vânzare (Pasul 9c, OBYC-008): 30% din 2 × 150 lei, pe contul de
+        #    avans al firmei (419), apoi factura finală, care închide avansul și TVA-ul lui
+        cls.account_advance = cls._ro_account("419%", "Clienți - creditori", "419000", "liability_current")
+        company.downpayment_account_id = cls.account_advance
+        cls.down_payment_invoice, cls.final_invoice = cls._make_down_payment_flow(qty=2.0, price=150.0, percentage=30.0)
+
         # --- Acțiuni -----------------------------------------------------------------
         cls.act_determination = env.ref("deltatech_obyc.action_product_account_determination").id
         cls.act_valuation_class = env.ref("deltatech_obyc.action_product_valuation_class").id
@@ -229,6 +276,15 @@ class TestObycScreenshots(AccountTestInvoicingCommon, ScreenshotCase or object):
         if not account:
             account = env["account.account"].create({"name": name, "code": code, "account_type": account_type})
         return account
+
+    @classmethod
+    def _get_or_create_account(cls, code, name):
+        account = cls.env["account.account"].search(
+            [("code", "=", code), ("company_ids", "in", [cls.env.company.id])], limit=1
+        )
+        return account or cls.env["account.account"].create(
+            {"name": name, "code": code, "account_type": "asset_current"}
+        )
 
     @classmethod
     def _validate_picking(cls, picking):
@@ -289,6 +345,76 @@ class TestObycScreenshots(AccountTestInvoicingCommon, ScreenshotCase or object):
         )
         invoice.action_post()
         return invoice
+
+    @classmethod
+    def _make_down_payment_flow(cls, qty, price, percentage):
+        cls.product.invoice_policy = "order"
+        # etichetele liniilor de avans se traduc în limba clientului
+        cls.customer.lang = "ro_RO"
+        order = cls.env["sale.order"].create(
+            {
+                "partner_id": cls.customer.id,
+                "payment_term_id": cls.env.ref("account.account_payment_term_immediate").id,
+                "order_line": [
+                    Command.create(
+                        {
+                            "product_id": cls.product.id,
+                            "product_uom_qty": qty,
+                            "price_unit": price,
+                            "tax_ids": [Command.set(cls.env.company.account_sale_tax_id.ids)],
+                        }
+                    )
+                ],
+            }
+        )
+        order.action_confirm()
+        invoices = []
+        for values in (
+            {"advance_payment_method": "percentage", "amount": percentage},
+            {"advance_payment_method": "delivered"},
+        ):
+            wizard = cls.env["sale.advance.payment.inv"].with_context(active_model="sale.order", active_ids=order.ids)
+            wizard = wizard.create(values)
+            invoice = wizard._create_invoices(wizard.sale_order_ids)
+            invoice.action_post()
+            invoices.append(invoice)
+        return invoices
+
+    @classmethod
+    def _make_price_difference_bill(cls, qty, order_price, bill_price):
+        tax = cls.env.company.account_purchase_tax_id
+        order = cls.env["purchase.order"].create(
+            {
+                "partner_id": cls.supplier.id,
+                "order_line": [
+                    Command.create(
+                        {
+                            "product_id": cls.product.id,
+                            "product_qty": qty,
+                            "price_unit": order_price,
+                            "tax_ids": [Command.set(tax.ids)],
+                        }
+                    )
+                ],
+            }
+        )
+        order.button_confirm()
+        picking = order.picking_ids
+        picking.move_ids._set_quantity_done(qty)
+        picking.with_context(demo_mode=True).button_validate()
+        order.action_create_invoice()
+        bill = order.invoice_ids
+        bill.write(
+            {
+                "invoice_date": fields.Date.today(),
+                "ref": "FF-1002",
+                "invoice_payment_term_id": cls.env.ref("account.account_payment_term_immediate").id,
+            }
+        )
+        bill.invoice_line_ids.price_unit = bill_price
+        # etichetele liniilor de corecție se traduc după limba din context: captura e în RO
+        bill.with_context(lang="ro_RO").action_post()
+        return bill
 
     @classmethod
     def _make_vendor_bill(cls, qty, price):
@@ -362,6 +488,15 @@ class TestObycScreenshots(AccountTestInvoicingCommon, ScreenshotCase or object):
         self.assertEqual(self._dr_cr(self.move_receipt), [("371", 1000.0, 0.0), ("408", 0.0, 1000.0)])
         self.assertEqual(self._dr_cr(self.move_storno), [("371", -500.0, 0.0), ("408", 0.0, -500.0)])
         self.assertEqual(self._dr_cr(self.move_delivery), [("371", 0.0, 200.0), ("607", 200.0, 0.0)])
+        # transfer prin tranzit (Pasul 8b): aceeași valoare la ieșire și la intrare, 371.09 se stinge
+        self.assertEqual(self._dr_cr(self.move_transit_out), [("371", 0.0, 400.0), ("371", 400.0, 0.0)])
+        self.assertEqual(self._dr_cr(self.move_transit_in), [("371", 0.0, 400.0), ("371", 400.0, 0.0)])
+        transit_balance = sum(
+            (self.move_transit_out | self.move_transit_in)
+            .line_ids.filtered(lambda line: line.account_id == self.account_transit)
+            .mapped("balance")
+        )
+        self.assertEqual(transit_balance, 0.0)
         self.assertFalse(self.invoice.line_ids.filtered(lambda line: line.display_type == "cogs"))
         self.assertEqual(
             [code for code, _dr, _cr in self._dr_cr(self.invoice)], ["411", "442", "707"], self._dr_cr(self.invoice)
@@ -374,6 +509,20 @@ class TestObycScreenshots(AccountTestInvoicingCommon, ScreenshotCase or object):
             self._dr_cr(self.vendor_bill), [("401", 0.0, 1210.0), ("408", 1000.0, 0.0), ("442", 210.0, 0.0)]
         )
         self.assertEqual(self._dr_cr(self.move_landed_cost), [("371", 50.0, 0.0), ("408", 0.0, 50.0)])
+        # factura cu diferență de preț (OBYC-014): linia produsului pe 408 + corecția Dr 371 / Cr 408
+        self.assertEqual(
+            self._dr_cr(self.price_diff_bill),
+            [("371", 100.0, 0.0), ("401", 0.0, 1331.0), ("408", 0.0, 100.0), ("408", 1100.0, 0.0), ("442", 231.0, 0.0)],
+        )
+        # avansul din comandă (OBYC-008): Cr 419 + 4427, închise de factura finală
+        advance_lines = (self.down_payment_invoice | self.final_invoice).line_ids
+        self.assertEqual(
+            self._dr_cr(self.down_payment_invoice), [("411", 108.9, 0.0), ("419", 0.0, 90.0), ("442", 0.0, 18.9)]
+        )
+        self.assertEqual(self.final_invoice.amount_total, 254.1)
+        self.assertEqual(
+            sum(advance_lines.filtered(lambda line: line.account_id == self.account_advance).mapped("balance")), 0.0
+        )
         self.assertEqual(self.move_delivery.journal_id, self.stock_journal)
         # serviciul fără arie: factura postată, linia fără arie, pe contul de venit al categoriei
         self.assertEqual(self.service_invoice.state, "posted")
@@ -450,6 +599,9 @@ class TestObycScreenshots(AccountTestInvoicingCommon, ScreenshotCase or object):
             self.account_move_shot(self.move_storno, "07_storno_return.png"),
             # 8. Nota livrării: costul mărfii vândute la livrare (Dr 607 / Cr 371)
             self.account_move_shot(self.move_delivery, "08_delivery_cogs_entry.png"),
+            # 8b. Transferul între arii prin tranzit: nota de ieșire și nota de intrare, cu valoare
+            self.account_move_shot(self.move_transit_out, "08b_transit_out_entry.png"),
+            self.account_move_shot(self.move_transit_in, "08b_transit_in_entry.png"),
             # 9. Factura de vânzare: doar venit + TVA, fără linii de cost
             {
                 **self.account_move_shot(self.invoice, "09_sale_invoice_no_cogs.png"),
@@ -463,6 +615,17 @@ class TestObycScreenshots(AccountTestInvoicingCommon, ScreenshotCase or object):
                     f"action={self.act_out_invoice}&id={self.service_invoice.id}&model=account.move&view_type=form"
                 ),
             },
+            # 9c. Avansul din comandă: factura de avans (419 + 4427) și factura finală care îl închide
+            {
+                **self.account_move_shot(self.down_payment_invoice, "09c_down_payment_invoice.png"),
+                "url": (
+                    f"action={self.act_out_invoice}&id={self.down_payment_invoice.id}&model=account.move&view_type=form"
+                ),
+            },
+            {
+                **self.account_move_shot(self.final_invoice, "09c_final_invoice.png"),
+                "url": f"action={self.act_out_invoice}&id={self.final_invoice.id}&model=account.move&view_type=form",
+            },
             # 10. Nota costului de achiziție (landed cost): Dr 371 / Cr contul liniei de cost
             self.account_move_shot(self.move_landed_cost, "10_landed_cost_entry.png"),
             # 11. Factura de furnizor: linia de produs pe 408, stinge recepția (OBYC-001)
@@ -470,6 +633,11 @@ class TestObycScreenshots(AccountTestInvoicingCommon, ScreenshotCase or object):
                 **self.account_move_shot(self.vendor_bill, "11_vendor_bill_408.png"),
                 # deschisă din Facturare → Furnizori → Facturi (breadcrumb „Facturi")
                 "url": f"action={self.act_in_invoice}&id={self.vendor_bill.id}&model=account.move&view_type=form",
+            },
+            # 11b. Factura cu diferență de preț: liniile de corecție Dr 371 / Cr 408 (OBYC-014)
+            {
+                **self.account_move_shot(self.price_diff_bill, "11b_vendor_bill_price_difference.png"),
+                "url": f"action={self.act_in_invoice}&id={self.price_diff_bill.id}&model=account.move&view_type=form",
             },
         ]
         self.capture_screenshots(shots)

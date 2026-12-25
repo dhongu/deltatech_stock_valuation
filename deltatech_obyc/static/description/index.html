@@ -610,14 +610,21 @@ the module; they stay on the GR/IR account (408) and are regularized manually.</
 Valuation Account 371.01; entry Dr 371.09 / Cr 371.01</li>
 <li class="small">In (area of the receiving location): Source Account 371.09, Valuation Account 371.02;
 entry Dr 371.02 / Cr 371.09</li>
-<li class="small">Not a validated route: in Odoo 20 the stock &#8594; transit move gets no value, so these entries
-are expected to be posted at 0 (<code class="border rounded px-2" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;">readme/bugs.md</code>, OBYC-009). Do not use it for transfers
-between valuation areas until OBYC-009 is fixed.</li>
+<li class="small">The outgoing move is valued at the cost of the units moved, the incoming move at the value of
+the outgoing one, so the transit account is cleared</li>
 </ul>
 </div></div></li></ul>
 </div>
 <div class="tab-pane fade py-2" id="tb-panel-versions" style="font-size:16px;line-height:1.65;color:#212529;font-weight:400;">
 <div class="mb-2"><span class="d-inline-block rounded-pill fw-bold text-uppercase" style="background-color:#DEF1DD;color:#006F42;padding:5px 14px;font-size:12px;letter-spacing:0.14em;"><span class="fa fa-history" style="margin-right:6px;" aria-hidden="true"></span>Versions</span></div>
+<h2 class="mt-5 mb-3" style="border:none;font-family:'Caveat',Georgia,'Times New Roman',serif;font-weight:700;color:#006F42;font-size:36px;line-height:1.1;letter-spacing:0;">20.0.1.0.19 <span style="display:inline-block;padding:0 6px;white-space:nowrap;background-image:url(https://apps.odoo.com/openerp_website/static/src/img/highlights/green_highlight_03.svg);background-position:center 75%;background-repeat:no-repeat;background-size:100% 60%;">(2026-12-25)</span></h2>
+<ul>
+<li>Account determination rules, valuation classes and account modifiers are maintained by accounting administrators (Accounting: Administrator); other internal users keep read access. Rules are filtered by company.</li>
+<li>Fix: the down payment wizard of the sale order works for products with a valuation class. The down payment goes to the down payment account of the company; a Romanian company without this account is sent to the settings. The module now depends on <code class="border rounded px-2" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;">sale_stock</code>.</li>
+<li>Fix: a transfer between two valuation areas through the transit location was posted at 0. The outgoing move is valued at the cost of the units moved, the incoming move at the value of the outgoing one, and the entry lines carry the area of the stock move.</li>
+<li>Fix: a vendor bill with another price or exchange rate than the receipt corrects the stock and clears the goods received not invoiced account: price difference on stock, the part already delivered on the expense account, exchange difference on the exchange accounts of the company. A bill with a future accounting date is corrected when it is posted at its date.</li>
+<li>Fix: a stock move whose value changes after validation (for example by a vendor bill) no longer gets its whole OBYC entry posted a second time. Entries posted twice before this version are not corrected automatically.</li>
+</ul>
 <h2 class="mt-5 mb-3" style="border:none;font-family:'Caveat',Georgia,'Times New Roman',serif;font-weight:700;color:#006F42;font-size:36px;line-height:1.1;letter-spacing:0;">20.0.1.0.18 <span style="display:inline-block;padding:0 6px;white-space:nowrap;background-image:url(https://apps.odoo.com/openerp_website/static/src/img/highlights/green_highlight_03.svg);background-position:center 75%;background-repeat:no-repeat;background-size:100% 60%;">(2026-11-24)</span></h2>
 <ul>
 <li>Tests: the scenarios that edit the quantity of a done receipt (<code class="border rounded px-2" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;">test_02_edit_done_quantity_*</code>, <code class="border rounded px-2" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;">test_05_edit_done_quantity_*</code>) are skipped when <code class="border rounded px-2" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;">l10n_ro_stock_constraints</code> is installed (e.g. with the CMP/FIFO packs), which forbids that edit on purpose. They failed on databases that mix <code class="border rounded px-2" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;">deltatech_obyc</code> with the Romanian modules, such as Odoo.sh builds. No code change.</li>
@@ -663,19 +670,6 @@ between valuation areas until OBYC-009 is fixed.</li>
   Dr 607 / Cr 408, or through the warehouse in two steps, Dr 371 / Cr 408 then Dr 607 / Cr 371),
   and that account 357 is not used for it. New <code class="border rounded px-2" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;">readme/ROADMAP.md</code> with the sketch for several
   transaction keys on the same stock move. No code change.</li>
-</ul>
-<h2 class="mt-5 mb-3" style="border:none;font-family:'Caveat',Georgia,'Times New Roman',serif;font-weight:700;color:#006F42;font-size:36px;line-height:1.1;letter-spacing:0;">20.0.1.0.9 <span style="display:inline-block;padding:0 6px;white-space:nowrap;background-image:url(https://apps.odoo.com/openerp_website/static/src/img/highlights/green_highlight_03.svg);background-position:center 75%;background-repeat:no-repeat;background-size:100% 60%;">(2026-10-06)</span></h2>
-<ul>
-<li>New: reclassification by internal transfer. An internal transfer whose <code class="border rounded px-2" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;">internal_transfer</code>
-  rule has different accounts on the two sides (e.g. Dr 371 / Cr 3028, selected through the
-  account modifier of the operation type) now creates a stock entry, valued at the current
-  cost of the product; the quantity in stock does not change. A transfer whose rule has no
-  accounts, or the same account on both sides, still creates no entry.</li>
-<li>A stock entry is no longer created when the debit and credit accounts of the rule are the
-  same.</li>
-<li>New: the valuation class of a category is inherited. If a product has no class of its own
-  and its category has none either, the class of the nearest parent category that has one
-  is used.</li>
 </ul>
 <p><em>Older releases are listed in the module's HISTORY file.</em></p>
 </div>
