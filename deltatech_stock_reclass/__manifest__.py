@@ -7,7 +7,7 @@
     "images": ["static/description/main_screenshot.png"],
     "summary": "Move stock from one account to another with a document, a transfer and a journal entry",
     "category": "Valuation/Valuation",
-    "author": "Terrabit, Dorin Hongu",
+    "author": "Terrabit, Dan Stoica",
     "website": "https://www.terrabit.ro",
     "depends": ["stock_account"],
     "data": [
