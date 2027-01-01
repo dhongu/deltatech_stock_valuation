@@ -1,10 +1,20 @@
 1. Open the posted customer invoice and select **Credit Note**.
+
+   ![Posted invoice with two pieces and the Credit Note button](static/description/en/01_factura.png)
+
 2. Enter the reason and select **Reverse**. Odoo creates the credit note, linked to the invoice.
+
+   ![Credit Note window with the reason and the Reverse button](static/description/en/02_fereastra_stornare.png)
+
 3. If only a part of the goods came back, change the quantities on the credit note.
 4. Select **Confirm**.
 
+   ![Draft credit note with one piece and the Confirm button](static/description/en/03_cantitati.png)
+
 To check the result, open the **Journal Items** tab of the invoice and of the credit note. The cost of goods sold
 has the same unit cost on both.
+
+![Journal items of the credit note: the cost of goods sold is taken back at 40, the cost of the invoice](static/description/en/04_elemente_jurnal.png)
 
 **Limitations**
 
