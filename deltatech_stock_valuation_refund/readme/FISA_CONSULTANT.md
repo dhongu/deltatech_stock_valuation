@@ -39,10 +39,23 @@ Dacă descărcarea se face la livrare, de exemplu cu `l10n_ro_stock_account`, mo
 
 ## 6. Flux de utilizare
 
-1. Deschideți factura confirmată și creați nota de credit din butonul facturii.
-2. Dacă s-a întors doar o parte din marfă, modificați cantitățile.
-3. Confirmați nota de credit.
-4. Deschideți tabul **Elemente jurnal** și comparați costul unitar cu cel de pe factură.
+### Pasul 1 — Creați nota de credit din factură
+
+Deschideți factura confirmată și creați nota de credit din butonul facturii.
+
+**Verificați** că nota de credit este legată de factură. Fără această legătură rămâne calculul standard Odoo.
+
+### Pasul 2 — Ajustați cantitățile
+
+Dacă s-a întors doar o parte din marfă, modificați cantitățile pe nota de credit. La stornarea integrală nu modificați nimic.
+
+### Pasul 3 — Confirmați și verificați costul
+
+Confirmați nota de credit, apoi deschideți tabul **Elemente jurnal**.
+
+**Verificați** că pe contul de cheltuială costul unitar este cel de pe factură.
+
+### Note de monografie
 
 Exemplu: două bucăți vândute la costul de 40 lei; costul de azi este 55 lei. Nota de credit, cu stornare în roșu:
 
