@@ -41,32 +41,45 @@ Dacă descărcarea se face la livrare, de exemplu cu `l10n_ro_stock_account`, mo
 
 ### Pasul 1 — Creați nota de credit din factură
 
-Deschideți factura confirmată și creați nota de credit din butonul facturii.
+Deschideți factura confirmată și selectați **Notă credit**.
 
-**Verificați** că nota de credit este legată de factură. Fără această legătură rămâne calculul standard Odoo.
+![Factura confirmată, cu două bucăți și butonul Notă credit evidențiat](../static/description/01_factura.png)
+
+Completați **Motiv afișat pe nota de credit** și selectați **Inversare**.
+
+![Fereastra Notă credit, cu motivul și butonul Inversare evidențiate](../static/description/02_fereastra_stornare.png)
+
+**Verificați** că nota de credit este legată de factură: titlul ei conține numărul facturii. Fără această legătură rămâne calculul standard Odoo.
 
 ### Pasul 2 — Ajustați cantitățile
 
-Dacă s-a întors doar o parte din marfă, modificați cantitățile pe nota de credit. La stornarea integrală nu modificați nimic.
+Dacă s-a întors doar o parte din marfă, modificați **Cantitate** pe nota de credit. La stornarea integrală nu modificați nimic. Apoi selectați **Confirmă**.
 
-### Pasul 3 — Confirmați și verificați costul
+![Nota de credit în ciornă, cu o bucată și butonul Confirmă evidențiate](../static/description/03_cantitati.png)
 
-Confirmați nota de credit, apoi deschideți tabul **Elemente jurnal**.
+**Verificați** cantitatea și totalul înainte de confirmare. Dacă nu vedeți coloana **Cantitate**, afișați-o din butonul de la capătul antetului listei.
+
+### Pasul 3 — Verificați costul
+
+Pe nota de credit confirmată, deschideți tabul **Elemente jurnal**.
+
+![Nota de credit confirmată, tabul Elemente jurnal: 607 cu −40,00 lei pe debit și 371 cu −40,00 lei pe credit](../static/description/04_elemente_jurnal.png)
 
 **Verificați** că pe contul de cheltuială costul unitar este cel de pe factură.
 
 ### Note de monografie
 
-Exemplu: două bucăți vândute la costul de 40 lei; costul de azi este 55 lei. Nota de credit, cu stornare în roșu:
+Exemplul din capturi: două bucăți vândute la costul de 40 lei; în stoc a rămas marfă la 55 lei; clientul întoarce o bucată. Descărcarea de gestiune de pe nota de credit, cu stornare în roșu:
 
 | Debit | Credit | Sumă (lei) | Explicație |
 |---|---|---|---|
-| 607 | 371 | −80,00 | Costul descărcat de factură, nu 110,00 |
+| 607 | 371 | −40,00 | Costul descărcat de factură, nu 55,00 |
 
 Cazuri particulare:
 
 - produsul este pe mai multe linii ale facturii: se folosește media lor. La stornarea integrală suma este exactă; la cea parțială este o aproximare, dacă liniile au costuri diferite;
 - factura nu a descărcat cost: nici nota de credit nu înregistrează cost;
+- factura a înregistrat un cost negativ, de exemplu la corecția unei estimări: nota de credit îl anulează;
 - nota de credit nu este legată de factură: rămâne calculul standard Odoo.
 
 ## 7. Legături cu alte module / declarații
@@ -81,6 +94,8 @@ Cazuri particulare:
 - [ ] La un produs FIFO, schimbați costul după factură, apoi stornați: suma de pe 607 este cea din factură, cu sens invers.
 - [ ] La o stornare parțială, costul unitar este același.
 - [ ] La Standard și Cost mediu, rezultatul este cel din Odoo.
+- [ ] La o factură fără cost descărcat, nota de credit nu are linii de cost.
+- [ ] La o factură cu cost negativ, nota de credit îl anulează, nu îl dublează.
 
 ## 9. Mesaje de eroare frecvente
 
@@ -88,7 +103,14 @@ Modulul nu afișează mesaje proprii.
 
 ## 10. Capturi de ecran
 
-Modulul nu are ecrane proprii.
+Modulul nu are ecrane proprii; capturile arată ecranele standard Odoo.
+
+1. `01_factura.png`: factura confirmată;
+2. `02_fereastra_stornare.png`: fereastra de stornare;
+3. `03_cantitati.png`: nota de credit în ciornă, cu cantitatea întoarsă;
+4. `04_elemente_jurnal.png`: notele contabile ale notei de credit.
+
+Capturile sunt generate din `tests/test_screenshots.py`, pe planul de conturi RO, cu date fictive.
 
 ## 11. Observații pentru manual
 

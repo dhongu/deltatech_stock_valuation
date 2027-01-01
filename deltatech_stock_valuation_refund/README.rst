@@ -72,15 +72,27 @@ Usage
 =====
 
 1. Open the posted customer invoice and select **Credit Note**.
+
+   |Posted invoice with two pieces and the Credit Note button|
+
 2. Enter the reason and select **Reverse**. Odoo creates the credit
    note, linked to the invoice.
+
+   |Credit Note window with the reason and the Reverse button|
+
 3. If only a part of the goods came back, change the quantities on the
    credit note.
+
 4. Select **Confirm**.
+
+   |Draft credit note with one piece and the Confirm button|
 
 To check the result, open the **Journal Items** tab of the invoice and
 of the credit note. The cost of goods sold has the same unit cost on
 both.
+
+|Journal items of the credit note: the cost of goods sold is taken back
+at 40, the cost of the invoice|
 
 **Limitations**
 
@@ -96,6 +108,11 @@ both.
   for standard and average cost. Use a line without the product.
 - The value of the goods received back in stock comes from the return
   transfer, not from this module.
+
+.. |Posted invoice with two pieces and the Credit Note button| image:: https://raw.githubusercontent.com/dhongu/deltatech_stock_valuation/19.0/deltatech_stock_valuation_refund/static/description/en/01_factura.png
+.. |Credit Note window with the reason and the Reverse button| image:: https://raw.githubusercontent.com/dhongu/deltatech_stock_valuation/19.0/deltatech_stock_valuation_refund/static/description/en/02_fereastra_stornare.png
+.. |Draft credit note with one piece and the Confirm button| image:: https://raw.githubusercontent.com/dhongu/deltatech_stock_valuation/19.0/deltatech_stock_valuation_refund/static/description/en/03_cantitati.png
+.. |Journal items of the credit note: the cost of goods sold is taken back at 40, the cost of the invoice| image:: https://raw.githubusercontent.com/dhongu/deltatech_stock_valuation/19.0/deltatech_stock_valuation_refund/static/description/en/04_elemente_jurnal.png
 
 Changelog
 =========
