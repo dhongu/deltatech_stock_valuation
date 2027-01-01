@@ -1,0 +1,9 @@
+{
+  "title": "Credit Note at Invoice Cost",
+  "summary": "The credit note takes back the cost of the sale",
+  "icon": "box",
+  "edition": "community",
+  "lang": "en",
+  "features": ["Same cost as the original invoice", "FIFO, average and standard cost", "Exact on partial credit notes"],
+  "screenshot": "abstract"
+}
