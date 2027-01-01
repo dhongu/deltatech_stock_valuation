@@ -10,9 +10,9 @@ class AccountMoveLine(models.Model):
     def _get_cogs_value(self):
         """A credit note takes back the cost of goods sold of the invoice it reverses.
 
-        Core does it only for the standard and average cost. A FIFO product is valued again, from
-        the stock moves of the order or, without a link to the order, from the layers of today.
-        Core puts the sign of the credit note.
+        Core values the credit note again, for every cost method: from the stock moves of the
+        order or, without a link to the order, from the cost of today. Core puts the sign of the
+        credit note.
         """
         invoiced = self._refund_cost_invoiced_lines()
         quantity = sum(
@@ -21,13 +21,12 @@ class AccountMoveLine(models.Model):
         )
         if not quantity:
             return super()._get_cogs_value()
-        # the other line of each pair is on the stock account; the sign stays, because an invoice
-        # that corrects an earlier estimate can post a negative cost
-        expense = invoiced.move_id.line_ids.filtered(
-            lambda line: line.display_type == "cogs"
-            and line.cogs_origin_id in invoiced
-            and line.account_id.internal_group != "asset"
+        # not only the entry of the invoice: when its period is locked, core books the correction
+        # of its cost in a separate entry. The other line of each pair is on the stock account.
+        expense = self.env["account.move.line"].search(
+            [("cogs_origin_id", "in", invoiced.ids), ("parent_state", "=", "posted")]
         )
+        expense = expense.filtered(lambda line: line.account_id.internal_group != "asset")
         # the average of the lines: a complete credit note takes back exactly what was posted
         return sum(expense.mapped("balance")) / quantity
 

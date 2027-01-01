@@ -1,7 +1,9 @@
 # ©  2027 Terrabit
 # See README.rst file on addons root folder for license details
 
-from odoo import Command
+from datetime import timedelta
+
+from odoo import Command, fields
 from odoo.tests import tagged
 
 from odoo.addons.stock_account.tests.common import TestStockValuationCommon
@@ -9,6 +11,12 @@ from odoo.addons.stock_account.tests.common import TestStockValuationCommon
 
 @tagged("post_install", "-at_install")
 class TestRefundCost(TestStockValuationCommon):
+    _test_user_groups = (
+        "stock.group_stock_manager",  # the receipts and deliveries of the FIFO layers
+        "product.group_product_manager",  # the cost of the product is changed between the documents
+        "account.group_account_invoice",
+    )
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -88,13 +96,27 @@ class TestRefundCost(TestStockValuationCommon):
         self.fifo.standard_price = 70.0
         self.assertAlmostEqual(self._expense(self._refund(invoice)), -posted)
 
-    def test_negative_cost(self):
-        """An invoice that corrected an earlier estimate posted a negative cost: it is cancelled, not doubled."""
-        self.fifo.standard_price = -10.0
-        invoice = self._invoice(self.fifo)
-        self.assertAlmostEqual(self._expense(invoice), -20.0)
+    def test_cost_corrected_in_a_locked_period(self):
+        """The period of the invoice is closed, so core books the correction of its cost apart."""
+        past = fields.Date.today() - timedelta(days=40)
+        invoice = self._create_invoice(self.fifo, 2, 100.0, partner_id=self.customer.id, invoice_date=past)
+        self.env.company.sudo().sale_lock_date = past
+        self.fifo.standard_price = 50.0
+        vals_list = invoice.line_ids.filtered(lambda line: line.display_type == "cogs")._set_cogs()
+        correction = (
+            self.env["account.move"]
+            .sudo()
+            .create(
+                {
+                    "journal_id": self.env.company.account_stock_journal_id.id,
+                    "line_ids": [Command.create(vals) for vals in vals_list],
+                }
+            )
+        )
+        correction.action_post()
+        self.assertAlmostEqual(self._expense(invoice + correction), 100.0)
         self.fifo.standard_price = 55.0
-        self.assertAlmostEqual(self._expense(self._refund(invoice)), 20.0)
+        self.assertAlmostEqual(self._expense(self._refund(invoice)), -100.0)
 
     def test_invoice_without_cost(self):
         """An invoice that posted no cost has none to take back."""

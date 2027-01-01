@@ -14,10 +14,10 @@ Credit Note at Invoice Cost
     :target: https://odoo-community.org/page/development-status
     :alt: Beta
 .. |badge2| image:: https://img.shields.io/badge/github-dhongu%2Fdeltatech_stock_valuation-lightgray.png?logo=github
-    :target: https://github.com/dhongu/deltatech_stock_valuation/tree/19.0/deltatech_stock_valuation_refund
+    :target: https://github.com/dhongu/deltatech_stock_valuation/tree/20.0/deltatech_stock_valuation_refund
     :alt: dhongu/deltatech_stock_valuation
 .. |badge_fisa| image:: https://img.shields.io/badge/-Fi%C8%99%C4%83%20consultant-2ea44f.png
-    :target: https://github.com/dhongu/deltatech_stock_valuation/blob/19.0/deltatech_stock_valuation_refund/readme/FISA_CONSULTANT.md
+    :target: https://github.com/dhongu/deltatech_stock_valuation/blob/20.0/deltatech_stock_valuation_refund/readme/FISA_CONSULTANT.md
     :alt: Fișă consultant
 
 |badge1| |badge2| |badge_fisa|
@@ -25,11 +25,11 @@ Credit Note at Invoice Cost
 A credit note takes back the cost of goods sold that its invoice posted,
 whatever the product costs today.
 
-Odoo does this for products on standard or average cost. For a FIFO
-product, it values the credit note again. If the credit note has no link
-to the sales order, it takes the cost of the oldest goods in stock
-today. The expense of the sale is then not fully reversed, and the
-difference stays in the cost of goods sold.
+Odoo does not take this cost from the invoice. It values the credit note
+again, for every cost method: from the stock moves of the sales order
+or, without a link to the order, from the cost of today. The expense of
+the sale can then stay partly reversed, and the difference stays in the
+cost of goods sold.
 
 With this module, every cost method follows the same rule:
 
@@ -40,6 +40,8 @@ With this module, every cost method follows the same rule:
 - if the product is on several lines of the invoice, the average cost of
   these lines is used, so a complete credit note takes back exactly what
   was posted;
+- if the period of the invoice is closed and Odoo booked a correction of
+  its cost apart, the correction counts;
 - if the invoice posted no cost for the product, the credit note posts
   none.
 
@@ -104,18 +106,26 @@ at 40, the cost of the invoice|
 - If the invoice posted no cost, the value of the returned goods is
   corrected at the next stock closing.
 - A credit note only for a price difference, with the product on its
-  line and linked to the invoice, also takes back the cost, as Odoo does
-  for standard and average cost. Use a line without the product.
+  line and linked to the invoice, also takes back the cost, although no
+  goods came back. Use a line without the product.
 - The value of the goods received back in stock comes from the return
   transfer, not from this module.
 
-.. |Posted invoice with two pieces and the Credit Note button| image:: https://raw.githubusercontent.com/dhongu/deltatech_stock_valuation/19.0/deltatech_stock_valuation_refund/static/description/en/01_factura.png
-.. |Credit Note window with the reason and the Reverse button| image:: https://raw.githubusercontent.com/dhongu/deltatech_stock_valuation/19.0/deltatech_stock_valuation_refund/static/description/en/02_fereastra_stornare.png
-.. |Draft credit note with one piece and the Confirm button| image:: https://raw.githubusercontent.com/dhongu/deltatech_stock_valuation/19.0/deltatech_stock_valuation_refund/static/description/en/03_cantitati.png
-.. |Journal items of the credit note: the cost of goods sold is taken back at 40, the cost of the invoice| image:: https://raw.githubusercontent.com/dhongu/deltatech_stock_valuation/19.0/deltatech_stock_valuation_refund/static/description/en/04_elemente_jurnal.png
+.. |Posted invoice with two pieces and the Credit Note button| image:: https://raw.githubusercontent.com/dhongu/deltatech_stock_valuation/20.0/deltatech_stock_valuation_refund/static/description/en/01_factura.png
+.. |Credit Note window with the reason and the Reverse button| image:: https://raw.githubusercontent.com/dhongu/deltatech_stock_valuation/20.0/deltatech_stock_valuation_refund/static/description/en/02_fereastra_stornare.png
+.. |Draft credit note with one piece and the Confirm button| image:: https://raw.githubusercontent.com/dhongu/deltatech_stock_valuation/20.0/deltatech_stock_valuation_refund/static/description/en/03_cantitati.png
+.. |Journal items of the credit note: the cost of goods sold is taken back at 40, the cost of the invoice| image:: https://raw.githubusercontent.com/dhongu/deltatech_stock_valuation/20.0/deltatech_stock_valuation_refund/static/description/en/04_elemente_jurnal.png
 
 Changelog
 =========
+
+20.0.1.0.0 (2027-01-01)
+-----------------------
+
+- Migration to Odoo 20. Odoo 20 does not take the cost from the invoice
+  for any cost method.
+- The correction of the cost of the invoice, booked apart when its
+  period is closed, is taken back too.
 
 19.0.1.0.0 (2027-01-01)
 -----------------------
@@ -151,6 +161,6 @@ Current maintainer:
 
 |maintainer-dhongu| 
 
-This module is part of the `dhongu/deltatech_stock_valuation <https://github.com/dhongu/deltatech_stock_valuation/tree/19.0/deltatech_stock_valuation_refund>`_ project on GitHub.
+This module is part of the `dhongu/deltatech_stock_valuation <https://github.com/dhongu/deltatech_stock_valuation/tree/20.0/deltatech_stock_valuation_refund>`_ project on GitHub.
 
 You are welcome to contribute.

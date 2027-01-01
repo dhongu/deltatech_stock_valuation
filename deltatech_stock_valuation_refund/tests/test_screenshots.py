@@ -7,7 +7,7 @@
 # recepționat din nou la 55 lei. Clientul întoarce o bucată.
 #
 # Rulare:
-#   ./odoo/odoo-bin -c odoo.conf -d test19 \
+#   .venv/bin/python odoo/odoo-bin -c odoo.conf -d test20 \
 #       -i l10n_ro,deltatech_stock_valuation_refund,deltatech_doc_screenshots \
 #       --test-tags=fise_screenshots --stop-after-init --http-port=8170
 import unittest
@@ -139,7 +139,7 @@ class TestRefundCostScreenshots(AccountTestInvoicingCommon, ScreenshotCase or ob
         cogs = self.posted.line_ids.filtered(lambda line: line.display_type == "cogs")
         self.assertEqual({abs(line.balance) for line in cogs}, {40.0})
 
-    def _shots(self):
+    def _shots(self, journal_tab="Journal Items"):
         invoice = f"id={self.invoice.id}&model=account.move&view_type=form"
         return [
             {
@@ -171,11 +171,11 @@ class TestRefundCostScreenshots(AccountTestInvoicingCommon, ScreenshotCase or ob
                 ],
                 "settle": 2000,
             },
-            self.account_move_shot(self.posted, "04_elemente_jurnal.png"),
+            self.account_move_shot(self.posted, "04_elemente_jurnal.png", click_tab=journal_tab),
         ]
 
     def test_capture_fise(self):
-        self.capture_screenshots(self._shots())
+        self.capture_screenshots(self._shots("Elemente de jurnal"))
 
     def test_capture_usage(self):
         self.capture_screenshots(self._shots(), lang="en_US")

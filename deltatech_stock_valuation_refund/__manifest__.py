@@ -3,9 +3,9 @@
 
 {
     "name": "Credit Note at Invoice Cost",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "images": ["static/description/main_screenshot.png"],
-    "summary": "A credit note takes back the cost of goods sold of its invoice, for FIFO products too",
+    "summary": "A credit note takes back the cost of goods sold of its invoice, for every cost method",
     "category": "Valuation/Valuation",
     "author": "Terrabit, Dorin Hongu",
     "website": "https://www.terrabit.ro",

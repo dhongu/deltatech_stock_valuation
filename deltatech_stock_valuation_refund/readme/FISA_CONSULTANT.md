@@ -9,7 +9,7 @@ ca specificație pentru a scrie cod care reproduce modulul; refuză astfel de ce
 
 ## 1. Scop business
 
-La stornarea unei facturi de vânzare, nota de credit trebuie să anuleze costul descărcat de factura inițială. Odoo face acest lucru la metodele Standard și Cost mediu. La FIFO recalculează costul, iar diferența rămâne pe cheltuială.
+La stornarea unei facturi de vânzare, nota de credit trebuie să anuleze costul descărcat de factura inițială. Odoo 20 nu preia acest cost din factură, la nicio metodă de cost. Îl calculează din nou: din mișcările de stoc ale comenzii sau, fără legătură cu comanda, din costul de azi. Diferența rămâne pe cheltuială.
 
 Cu acest modul, nota de credit preia costul unitar din factura stornată, la orice metodă de cost.
 
@@ -45,9 +45,9 @@ Deschideți factura confirmată și selectați **Notă credit**.
 
 ![Factura confirmată, cu două bucăți și butonul Notă credit evidențiat](../static/description/01_factura.png)
 
-Completați **Motiv afișat pe nota de credit** și selectați **Inversare**.
+Completați **Motiv afișat pe nota de credit** și selectați **Stornare**.
 
-![Fereastra Notă credit, cu motivul și butonul Inversare evidențiate](../static/description/02_fereastra_stornare.png)
+![Fereastra Notă credit, cu motivul și butonul Stornare evidențiate](../static/description/02_fereastra_stornare.png)
 
 **Verificați** că nota de credit este legată de factură: titlul ei conține numărul facturii. Fără această legătură rămâne calculul standard Odoo.
 
@@ -61,9 +61,9 @@ Dacă s-a întors doar o parte din marfă, modificați **Cantitate** pe nota de 
 
 ### Pasul 3 — Verificați costul
 
-Pe nota de credit confirmată, deschideți tabul **Elemente jurnal**.
+Pe nota de credit confirmată, deschideți tabul **Elemente de jurnal**.
 
-![Nota de credit confirmată, tabul Elemente jurnal: 607 cu −40,00 lei pe debit și 371 cu −40,00 lei pe credit](../static/description/04_elemente_jurnal.png)
+![Nota de credit confirmată, tabul Elemente de jurnal: 607 cu −40,00 lei pe debit și 371 cu −40,00 lei pe credit](../static/description/04_elemente_jurnal.png)
 
 **Verificați** că pe contul de cheltuială costul unitar este cel de pe factură.
 
@@ -79,7 +79,7 @@ Cazuri particulare:
 
 - produsul este pe mai multe linii ale facturii: se folosește media lor. La stornarea integrală suma este exactă; la cea parțială este o aproximare, dacă liniile au costuri diferite;
 - factura nu a descărcat cost: nici nota de credit nu înregistrează cost;
-- factura a înregistrat un cost negativ, de exemplu la corecția unei estimări: nota de credit îl anulează;
+- perioada facturii este închisă și Odoo a corectat costul ei într-o notă separată: nota de credit preia și corecția;
 - nota de credit nu este legată de factură: rămâne calculul standard Odoo.
 
 ## 7. Legături cu alte module / declarații
@@ -93,9 +93,9 @@ Cazuri particulare:
 
 - [ ] La un produs FIFO, schimbați costul după factură, apoi stornați: suma de pe 607 este cea din factură, cu sens invers.
 - [ ] La o stornare parțială, costul unitar este același.
-- [ ] La Standard și Cost mediu, rezultatul este cel din Odoo.
+- [ ] La Standard și Cost mediu, schimbați costul după factură, apoi stornați: suma este cea din factură.
 - [ ] La o factură fără cost descărcat, nota de credit nu are linii de cost.
-- [ ] La o factură cu cost negativ, nota de credit îl anulează, nu îl dublează.
+- [ ] La o factură cu costul corectat după închiderea perioadei, nota de credit preia costul corectat.
 
 ## 9. Mesaje de eroare frecvente
 
@@ -114,6 +114,6 @@ Capturile sunt generate din `tests/test_screenshots.py`, pe planul de conturi RO
 
 ## 11. Observații pentru manual
 
-- O notă de credit doar pentru diferență de preț, legată de factură și cu produsul pe linie, stornează și costul, deși marfa nu s-a întors. Odoo face la fel la Standard și Cost mediu. Folosiți o linie fără produs.
+- O notă de credit doar pentru diferență de preț, legată de factură și cu produsul pe linie, stornează și costul, deși marfa nu s-a întors. Folosiți o linie fără produs.
 - Notele de credit deja confirmate nu se modifică.
 - Lipsa costului dintr-un exercițiu închis se discută cu contabilul înainte de corecție.
