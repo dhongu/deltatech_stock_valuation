@@ -3,7 +3,7 @@
     "deltatech_obyc": {
       "coverage": 90.6,
       "lines": 562,
-      "tests": 80
+      "tests": 98
     },
     "deltatech_obyc_landed_cost": {
       "coverage": 95.1,
@@ -13,22 +13,25 @@
     "deltatech_stock_reclass": {
       "coverage": 81.9,
       "lines": 260,
-      "tests": 29
+      "tests": 34
     },
     "deltatech_stock_valuation": {
       "coverage": 84.5,
       "lines": 632,
-      "tests": 56
+      "tests": 60
     },
     "deltatech_stock_valuation_guard": {
       "coverage": 95.8,
       "lines": 120,
-      "tests": 15
+      "tests": 18
     },
     "deltatech_stock_valuation_guard_pos": {
       "coverage": 100.0,
       "lines": 14,
       "tests": 5
+    },
+    "deltatech_stock_valuation_refund": {
+      "tests": 11
     },
     "deltatech_valuation_area": {
       "coverage": 91.5,
@@ -38,6 +41,6 @@
   },
   "branch": "19.0",
   "commit": "594b14f25b66f5b2831861d9a22d3525f9dfea3b",
-  "generated": "2026-12-08",
+  "generated": "2027-01-02",
   "source": "codecov:dhongu/deltatech_stock_valuation"
 }
